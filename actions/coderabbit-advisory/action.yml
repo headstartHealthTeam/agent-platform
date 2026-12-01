@@ -1,0 +1,13 @@
+name: CodeRabbit advisory reviews
+description: Preserve CodeRabbit approvals and findings while dismissing only its change-request reviews.
+runs:
+  using: composite
+  steps:
+    - name: Reconcile native CodeRabbit reviews
+      uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8
+      env:
+        ADVISORY_ACTION_PATH: ${{ github.action_path }}
+      with:
+        script: |
+          const { reconcile } = require(`${process.env.ADVISORY_ACTION_PATH}/coderabbit-advisory.cjs`);
+          await reconcile({ github, context, core });
