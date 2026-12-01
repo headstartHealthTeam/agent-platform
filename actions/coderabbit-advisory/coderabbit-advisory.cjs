@@ -31,19 +31,7 @@ async function reconcile({
     return skip('Repository is outside this policy.');
 
   let number;
-  if (eventName === 'pull_request_review') {
-    if (
-      !isCodeRabbit(payload.sender) ||
-      !isCodeRabbit(payload.review?.user) ||
-      payload.review.state?.toLowerCase() !== 'changes_requested'
-    )
-      return skip('Not a CodeRabbit change request.');
-    // Fork/Dependabot review events cannot use write credentials. The protected-default
-    // issue_comment path handles those PRs without executing their code.
-    if (payload.pull_request?.head?.repo?.full_name !== `${owner}/${repo}`)
-      return skip('Use protected comment reconciliation for fork reviews.');
-    number = payload.pull_request.number;
-  } else if (eventName === 'issue_comment') {
+  if (eventName === 'issue_comment') {
     if (
       !payload.issue?.pull_request ||
       !isCodeRabbit(payload.sender) ||
@@ -51,14 +39,47 @@ async function reconcile({
     )
       return skip('Not a CodeRabbit PR comment.');
     number = payload.issue.number;
-  } else if (eventName === 'workflow_dispatch') {
-    number = Number(payload.inputs?.pull_request);
-  } else return skip('Unsupported event.');
+  } else if (eventName !== 'workflow_run') return skip('Unsupported publisher event.');
+
+  const { data: repository } = await github.rest.repos.get({ owner, repo });
+  if (context.ref !== `refs/heads/${repository.default_branch}`)
+    return skip('Publisher must execute from the native default branch.');
+
+  if (eventName === 'workflow_run') {
+    const runId = payload.workflow_run?.id;
+    if (!Number.isSafeInteger(runId) || runId < 1) return skip('Invalid signal run.');
+    const { data: run } = await github.rest.actions.getWorkflowRun({ owner, repo, run_id: runId });
+    if (
+      run.repository?.full_name !== `${owner}/${repo}` ||
+      run.status !== 'completed' ||
+      run.conclusion !== 'success' ||
+      !['pull_request_review', 'workflow_dispatch'].includes(run.event)
+    )
+      return skip('Native signal run is not eligible.');
+    const { data: workflow } = await github.rest.actions.getWorkflow({
+      owner,
+      repo,
+      workflow_id: run.workflow_id,
+    });
+    if (workflow.path !== '.github/workflows/coderabbit-review-signal.yml')
+      return skip('Unexpected originating workflow.');
+    if (run.event === 'pull_request_review' && !isCodeRabbit(run.actor))
+      return skip('Review signal was not initiated by CodeRabbit.');
+    // This untrusted scalar selects a PR, never code or write authority. No artifacts
+    // are downloaded. Native PR/review records remain authoritative for every write.
+    const match = /^CodeRabbit review signal #([1-9]\d*)$/.exec(run.display_title ?? '');
+    number = match ? Number(match[1]) : NaN;
+    if (
+      run.event === 'pull_request_review' &&
+      run.pull_requests?.length &&
+      !run.pull_requests.some((pr) => pr.number === number)
+    )
+      return skip('Signal title does not match its native PR association.');
+  }
   if (!Number.isSafeInteger(number) || number < 1) return skip('Invalid PR number.');
 
-  // A proposed PR workflow must not grant itself dismissal authority. Adoption is
-  // read from the native default branch, independently of the event's PR contents.
-  const { data: repository } = await github.rest.repos.get({ owner, repo });
+  // Supported publisher triggers load default-branch code. The marker verifies
+  // adoption independently; it does not secure a PR merge-ref job's token.
   let policy;
   try {
     policy = (

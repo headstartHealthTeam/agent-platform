@@ -13,16 +13,29 @@ function fixture(reviews = []) {
   const writes = [];
   const reads = [];
   const logs = [];
+  const run = {
+    repository: { full_name: fullName },
+    status: 'completed',
+    conclusion: 'success',
+    event: 'pull_request_review',
+    actor: bot,
+    workflow_id: 25,
+    display_title: 'CodeRabbit review signal #7',
+    pull_requests: [{ number: 7 }],
+  };
   const context = {
     repo: { owner: 'headstartHealthTeam', repo: 'headstart-health-frontend' },
-    eventName: 'pull_request_review',
-    payload: {
-      sender: bot,
-      review: { user: bot, state: 'changes_requested' },
-      pull_request: { number: 7, head: { repo: { full_name: fullName } } },
-    },
+    ref: 'refs/heads/main',
+    eventName: 'workflow_run',
+    payload: { workflow_run: { id: 123 } },
   };
   const rest = {
+    actions: {
+      getWorkflowRun: async () => ({ data: run }),
+      getWorkflow: async () => ({
+        data: { path: '.github/workflows/coderabbit-review-signal.yml' },
+      }),
+    },
     repos: {
       get: async () => ({ data: { default_branch: 'main' } }),
       getContent: async (params) => {
@@ -68,7 +81,7 @@ function fixture(reviews = []) {
       sleeps += 1;
     },
   };
-  return { args, rest, context, writes, reads, logs, sleeps: () => sleeps };
+  return { args, rest, context, writes, reads, logs, run, sleeps: () => sleeps };
 }
 
 test('dismisses only the verified bot negative; preserves human negatives and every approval', async () => {
@@ -116,10 +129,7 @@ test('rejects human/spoofed events, non-PR comments and unsupported events befor
       f.context.payload.sender = human;
     },
     (f) => {
-      f.context.payload.review.user = human;
-    },
-    (f) => {
-      f.context.payload.review.state = 'approved';
+      f.context.payload.comment.user = human;
     },
     (f) => {
       f.context.eventName = 'push';
@@ -131,6 +141,12 @@ test('rejects human/spoofed events, non-PR comments and unsupported events befor
     },
   ]) {
     const f = fixture([review(1, 'CHANGES_REQUESTED')]);
+    f.context.eventName = 'issue_comment';
+    f.context.payload = {
+      sender: bot,
+      comment: { user: bot },
+      issue: { number: 7, pull_request: {} },
+    };
     modify(f);
     await reconcile(f.args);
     assert.equal(f.reads.length, 0);
@@ -283,9 +299,14 @@ test('bounds comment polling when no negative review appears', async () => {
   assert.equal(f.writes.length, 0);
 });
 
-test('fork review events defer to the protected default-branch comment path', async () => {
+test('direct review events never publish even from the default ref', async () => {
   const f = fixture([review(1, 'CHANGES_REQUESTED')]);
-  f.context.payload.pull_request.head.repo.full_name = 'fork/repository';
+  f.context.eventName = 'pull_request_review';
+  f.context.payload = {
+    sender: bot,
+    review: { user: bot, state: 'changes_requested' },
+    pull_request: { number: 7 },
+  };
   await reconcile(f.args);
   assert.equal(f.reads.length, 0);
   assert.equal(f.writes.length, 0);
@@ -294,13 +315,98 @@ test('fork review events defer to the protected default-branch comment path', as
 test('manual reconciliation requires one explicit positive PR number', async () => {
   for (const value of ['-1', '0', '1.5', '', 'oops', '9007199254740992']) {
     const f = fixture([review(1, 'CHANGES_REQUESTED')]);
-    f.context.eventName = 'workflow_dispatch';
-    f.context.payload = { inputs: { pull_request: value } };
+    f.run.event = 'workflow_dispatch';
+    f.run.actor = human;
+    f.run.display_title = `CodeRabbit review signal #${value}`;
     await reconcile(f.args);
     assert.equal(f.writes.length, 0);
   }
   const f = fixture([review(1, 'CHANGES_REQUESTED')]);
-  f.context.eventName = 'workflow_dispatch';
-  f.context.payload = { inputs: { pull_request: '7' } };
+  f.run.event = 'workflow_dispatch';
+  f.run.actor = human;
   assert.deepEqual(await reconcile(f.args), { dismissed: 1 });
+});
+
+test('direct manual dispatch cannot grant publisher authority on any selected ref', async () => {
+  for (const ref of ['refs/heads/main', 'refs/heads/feature/unmerged']) {
+    const f = fixture([review(1, 'CHANGES_REQUESTED')]);
+    f.context.ref = ref;
+    f.context.eventName = 'workflow_dispatch';
+    f.context.payload = { inputs: { pull_request: '7' } };
+    await reconcile(f.args);
+    assert.equal(f.writes.length, 0);
+    assert.equal(f.reads.length, 0);
+  }
+});
+
+test('publisher refuses PR merge refs and non-default branches despite an adopted marker', async () => {
+  for (const ref of ['refs/pull/7/merge', 'refs/heads/feature/unmerged']) {
+    const f = fixture([review(1, 'CHANGES_REQUESTED')]);
+    f.context.ref = ref;
+    await reconcile(f.args);
+    assert.equal(f.writes.length, 0);
+    assert.equal(f.reads.length, 0);
+  }
+});
+
+test('native workflow identity, actor, status and PR association govern signal eligibility', async () => {
+  for (const modify of [
+    (f) => {
+      f.run.repository.full_name = 'other/repository';
+    },
+    (f) => {
+      f.run.status = 'in_progress';
+    },
+    (f) => {
+      f.run.conclusion = 'failure';
+    },
+    (f) => {
+      f.run.event = 'push';
+    },
+    (f) => {
+      f.run.actor = human;
+    },
+    (f) => {
+      f.run.pull_requests = [{ number: 8 }];
+    },
+    (f) => {
+      f.rest.actions.getWorkflow = async () => ({
+        data: { path: '.github/workflows/untrusted.yml' },
+      });
+    },
+    (f) => {
+      f.context.payload.workflow_run.id = '123';
+    },
+  ]) {
+    const f = fixture([review(1, 'CHANGES_REQUESTED')]);
+    modify(f);
+    await reconcile(f.args);
+    assert.equal(f.writes.length, 0);
+  }
+});
+
+test('manual recovery targets a PR through native signal metadata and preserves human decisions', async () => {
+  const f = fixture([
+    review(1, 'CHANGES_REQUESTED'),
+    review(2, 'CHANGES_REQUESTED', human),
+    review(3, 'APPROVED'),
+  ]);
+  f.run.event = 'workflow_dispatch';
+  f.run.actor = human;
+  f.run.pull_requests = [];
+  f.context.payload.workflow_run.display_title = 'CodeRabbit review signal #999';
+  assert.deepEqual(await reconcile(f.args), { dismissed: 1 });
+  assert.deepEqual(
+    f.writes.map((r) => [r.pull_number, r.review_id]),
+    [[7, 1]]
+  );
+});
+
+test('missing native signal authority fails without cached writes', async () => {
+  const f = fixture([review(1, 'CHANGES_REQUESTED')]);
+  f.rest.actions.getWorkflowRun = async () => {
+    throw new Error('Native signal unavailable');
+  };
+  await assert.rejects(reconcile(f.args), /Native signal unavailable/);
+  assert.equal(f.writes.length, 0);
 });
