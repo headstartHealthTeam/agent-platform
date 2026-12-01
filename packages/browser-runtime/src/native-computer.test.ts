@@ -66,19 +66,27 @@ const surface = vi.fn(() => {
   const frame = {
     url: vi.fn(() => origin),
     evaluate: invoke,
-    evaluateHandle: vi.fn(() => {
-      const active = document.activeElement;
-      return {
-        evaluate: <T>(
-          fun: (current: Element | null, bound: string | undefined) => T,
-          bound: string | undefined
-        ): T => fun(active, bound),
-        asElement: (): { contentFrame: () => Promise<null> } => ({
-          contentFrame: async (): Promise<null> => null,
-        }),
-        dispose: vi.fn(),
-      };
-    }),
+    evaluateHandle: vi.fn(
+      (
+        read: (point?: { x: number; y: number }) => Element | (() => void) | null,
+        point?: { x: number; y: number }
+      ) => {
+        const value = read(point);
+        return {
+          evaluate: <T>(
+            fun: (current: typeof value, bound: string | undefined) => T,
+            bound: string | undefined
+          ): T => fun(value, bound),
+          asElement: (): { contentFrame: () => Promise<null> } | null =>
+            value instanceof dom.window.Element
+              ? {
+                  contentFrame: async (): Promise<null> => null,
+                }
+              : null,
+          dispose: vi.fn(),
+        };
+      }
+    ),
   };
   const page = Object.assign(events, {
     url: vi.fn(() => origin + '/practice'),
@@ -123,6 +131,7 @@ beforeEach(() => {
   vi.stubGlobal('HTMLTextAreaElement', dom.window.HTMLTextAreaElement);
   vi.stubGlobal('HTMLFormElement', dom.window.HTMLFormElement);
   vi.stubGlobal('HTMLElement', dom.window.HTMLElement);
+  vi.stubGlobal('CSS', { supports: () => false });
   vi.stubGlobal('document', dom.window.document);
   vi.stubGlobal('location', dom.window.location);
   vi.stubGlobal('innerWidth', 1200);
@@ -479,8 +488,8 @@ describe('native browser controls on a fictional provider profile', () => {
     const original = frame.evaluateHandle.getMockImplementation();
     if (!original) throw new Error('Missing fake frame');
     let resolutions = 0;
-    frame.evaluateHandle.mockImplementation(() => {
-      const result = original();
+    frame.evaluateHandle.mockImplementation((...args) => {
+      const result = original(...args);
       if (++resolutions === 3) document.querySelector<HTMLTextAreaElement>('#notes')?.focus();
       return result;
     });
@@ -548,9 +557,9 @@ describe('native browser controls on a fictional provider profile', () => {
     await driver.validate(action, []);
     const getHandle = frame.evaluateHandle.getMockImplementation();
     if (!getHandle) throw new Error('Missing synthetic target');
-    frame.evaluateHandle.mockImplementationOnce(() => {
+    frame.evaluateHandle.mockImplementationOnce((...args) => {
       selected = otherTab;
-      return getHandle();
+      return getHandle(...args);
     });
     await expect(driver.act(action, [])).rejects.toThrow('Tab changed');
     expect(selected).toBe(otherTab);
@@ -568,6 +577,42 @@ describe('native browser controls on a fictional provider profile', () => {
     cdp.emit('Page.javascriptDialogOpening', { type: 'alert', message: 'Synthetic notice' });
     expect((await driver.inspect()).image).toBe(approved.image);
   });
+  it.each([false, true])(
+    'restores the focused draft after capture (capture failure: %s)',
+    async (fails) => {
+      const { driver, page } = await fixture();
+      const input = document.querySelector<HTMLInputElement>('#practice');
+      if (!input) throw new Error('Missing synthetic field');
+      input.value = 'Example Mutual';
+      input.focus();
+      input.setSelectionRange(3, 3);
+      const replaceSync = vi.fn();
+      class Sheet {
+        replaceSync = replaceSync;
+      }
+      vi.stubGlobal('CSS', { supports: () => true });
+      vi.stubGlobal('CSSStyleSheet', Sheet);
+      vi.stubGlobal('Document', dom.window.Document);
+      const original = new Sheet();
+      const concurrent = new Sheet();
+      const sheets = [original];
+      Object.defineProperty(document, 'adoptedStyleSheets', { value: sheets });
+      page.screenshot.mockImplementationOnce(async () => {
+        expect(sheets).toHaveLength(2);
+        expect(replaceSync).toHaveBeenCalledWith(':focus { caret-animation: manual !important; }');
+        sheets.push(concurrent);
+        if (fails) throw new Error('Capture interrupted');
+        return 'stable-pixels';
+      });
+      if (fails) await expect(driver.inspect()).rejects.toThrow('Capture interrupted');
+      else expect((await driver.inspect()).image).toBe('data:image/png;base64,stable-pixels');
+      expect(sheets).toEqual([original, concurrent]);
+      expect(document.activeElement).toBe(input);
+      expect(input.selectionStart).toBe(3);
+      expect(input.value).toBe('Example Mutual');
+      expect(input.hasAttribute('style')).toBe(false);
+    }
+  );
   it('discards pixels when a private field appears during capture and disappears before readback', async () => {
     const { driver, page, cdp } = await fixture();
     const accepted = driver.finishObservation(await driver.inspect(), true);

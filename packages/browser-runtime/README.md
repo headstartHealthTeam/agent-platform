@@ -103,7 +103,9 @@ cleared image.
 
 With a reviewed package, the agent sees the updated screen before choosing another consequential
 gesture. The driver compares the reviewed observation with the current screen immediately before
-sending input or a file. A changed screen goes back to the agent for a fresh decision. A dialog
+sending input or a file. During each portal screenshot, Chromium renders the focused field's text
+caret without blinking. The comparison still checks the full image and text.
+A changed screen goes back to the agent for a fresh decision. A dialog
 can be answered from its current prompt, but recording a saved value or upload requires a fresh
 page observation after the dialog closes. If an animated or frequently changing page prevents a
 stable comparison, return control to the operator. If an earlier input may have reached the portal,

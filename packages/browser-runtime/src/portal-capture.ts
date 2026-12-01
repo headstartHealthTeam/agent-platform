@@ -1,6 +1,7 @@
 import type { Protocol } from 'devtools-protocol';
-import { ProtocolError, type CDPSession, type Page } from 'puppeteer-core';
+import { ProtocolError, type CDPSession, type JSHandle, type Page } from 'puppeteer-core';
 
+import { nativeTarget } from './native-target.js';
 import { BrowserSessionError } from './session.js';
 
 function authenticationAttribute(name: string | undefined, value: string | undefined): boolean {
@@ -101,6 +102,43 @@ async function childRenderer(
   return child;
 }
 
+/** Keep the insertion point visible at its actual position during a capture. A constructed sheet
+ * changes only its paint, without editing a control, moving focus or touching the portal's CSS. */
+function steadyFocusedCaret(): (() => void) | null {
+  let focused = document.activeElement;
+  while (focused?.shadowRoot?.activeElement) focused = focused.shadowRoot.activeElement;
+  if (
+    !(focused instanceof HTMLElement) ||
+    !(focused.matches('input, textarea') || focused.isContentEditable) ||
+    !document.hasFocus() ||
+    !CSS.supports('caret-animation', 'manual')
+  )
+    return null;
+  const root = focused.getRootNode();
+  if (!(root instanceof Document || root instanceof ShadowRoot)) return null;
+  const sheet = new CSSStyleSheet();
+  sheet.replaceSync(':focus { caret-animation: manual !important; }');
+  root.adoptedStyleSheets.push(sheet);
+  return () => {
+    const index = root.adoptedStyleSheets.indexOf(sheet);
+    if (index !== -1) root.adoptedStyleSheets.splice(index, 1);
+  };
+}
+
+async function capturePixels(page: Page): Promise<string> {
+  const { frame } = await nativeTarget(page);
+  const restore: JSHandle<(() => void) | null> = await frame.evaluateHandle(steadyFocusedCaret);
+  try {
+    return await page.screenshot({ type: 'png', encoding: 'base64' });
+  } finally {
+    try {
+      await restore.evaluate((undo) => undo?.());
+    } finally {
+      await restore.dispose();
+    }
+  }
+}
+
 /** Chrome only reports mutations for trees requested by this client. Inspect closed shadows and
  * nested renderers, then flush each renderer's ordered events before accepting this image. */
 async function tryCapture(page: Page): Promise<string | null> {
@@ -132,7 +170,7 @@ async function tryCapture(page: Page): Promise<string | null> {
       }
     }
     if (changedDuringCapture()) return null;
-    const pixels = await page.screenshot({ type: 'png', encoding: 'base64' });
+    const pixels = await capturePixels(page);
     for (const client of clients) {
       // Commands on each renderer are ordered after its DOM events during capture.
       await client.send('DOM.getDocument', { depth: 0 });
