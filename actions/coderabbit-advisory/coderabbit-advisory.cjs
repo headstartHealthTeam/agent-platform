@@ -113,7 +113,6 @@ async function reconcile({
       }
       dismissed += 1;
     }
-    if (dismissed > 0) break;
   }
   core.info(
     `Dismissed ${dismissed} CodeRabbit change-request review(s). No approvals or human reviews were changed.`

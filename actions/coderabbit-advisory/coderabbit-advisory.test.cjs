@@ -241,10 +241,33 @@ test('protected bot-comment path handles a delayed fork review without PR-head e
     issue: { number: 7, pull_request: {} },
   };
   f.args.sleep = async () => {
-    reviews.push(review(1, 'CHANGES_REQUESTED'));
+    if (!reviews.length) reviews.push(review(1, 'CHANGES_REQUESTED'));
   };
   assert.deepEqual(await reconcile(f.args), { dismissed: 1 });
   assert.equal(f.writes.length, 1);
+});
+
+test('continues after dismissing an older negative to reconcile a newly published review', async () => {
+  const reviews = [review(1, 'CHANGES_REQUESTED')];
+  const f = fixture(reviews);
+  f.context.eventName = 'issue_comment';
+  f.context.payload = {
+    sender: bot,
+    comment: { user: bot },
+    issue: { number: 7, pull_request: {} },
+  };
+  let sleeps = 0;
+  f.args.sleep = async () => {
+    sleeps += 1;
+    if (sleeps === 1) reviews.push(review(2, 'CHANGES_REQUESTED'));
+  };
+  assert.deepEqual(await reconcile(f.args), { dismissed: 2 });
+  assert.deepEqual(
+    f.writes.map((r) => r.review_id),
+    [1, 2]
+  );
+  assert.equal(sleeps, 2);
+  assert.ok(reviews.every((r) => r.state === 'DISMISSED'));
 });
 
 test('bounds comment polling when no negative review appears', async () => {
