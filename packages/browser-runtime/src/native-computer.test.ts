@@ -386,6 +386,32 @@ describe('native browser controls on a fictional provider profile', () => {
     hit = document.body;
     await expect(driver.upload({ x: 4, y: 9 }, [file])).rejects.toThrow('No file input');
   });
+  it('keeps a page-margin hit and focused document root in their current frame', async () => {
+    hit = document.documentElement;
+    document.documentElement.tabIndex = -1;
+    document.documentElement.focus();
+    expect(document.activeElement).toBe(hit);
+
+    const contentFrame = vi.fn<() => Promise<ReturnType<Page['mainFrame']>>>();
+    const element = { contentFrame, boxModel: vi.fn(async () => ({ content: [{ x: 0, y: 0 }] })) };
+    const dispose = vi.fn();
+    const frame = {
+      evaluateHandle: (
+        read: (point?: { x: number; y: number }) => Element | null,
+        point?: { x: number; y: number }
+      ): { asElement: () => typeof element | null; dispose: typeof dispose } => {
+        const target = read(point);
+        return { asElement: (): typeof element | null => (target ? element : null), dispose };
+      },
+    };
+    chrome.newPage.mockResolvedValue({ mainFrame: () => frame });
+    const page = await (await puppeteer.connect({})).newPage();
+    contentFrame.mockResolvedValue(page.mainFrame());
+    const point = { x: 1, y: 1 };
+    expect(await nativeTarget(page, point)).toEqual({ frame, point });
+    expect(await nativeTarget(page)).toEqual({ frame, point: undefined });
+    expect(contentFrame).not.toHaveBeenCalled();
+  });
   it('reads link structure and maps a nested frame relative to its enclosing box', async () => {
     const a = document.querySelector('a');
     if (!a) throw new Error('Missing link');

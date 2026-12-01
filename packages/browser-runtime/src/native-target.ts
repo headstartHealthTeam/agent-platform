@@ -40,11 +40,13 @@ export async function nativeTarget(
   let frame = page.mainFrame();
   let local = point;
   for (let depth = 0; depth < 12; depth++) {
-    const handle = await frame.evaluateHandle(
-      (position) =>
-        position ? document.elementFromPoint(position.x, position.y) : document.activeElement,
-      local
-    );
+    const handle = await frame.evaluateHandle((position) => {
+      const target = position
+        ? document.elementFromPoint(position.x, position.y)
+        : document.activeElement;
+      // Chromium associates the document root with its own frame, including on margin clicks.
+      return target === document.documentElement ? null : target;
+    }, local);
     try {
       const element = handle.asElement();
       if (!element) return { frame, point: local };
