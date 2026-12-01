@@ -46,7 +46,7 @@
     "@headstart-health/semrush-data": "workspace:*",
     "@headstart-health/capability-runtime": "workspace:*",
     "@headstart-health/capability-contracts": "workspace:*",
-    "cross-spawn": "7.1.0",
+    "cross-spawn": "7.1.2",
     "zod": "^4.6.7"
   },
   "devDependencies": {
