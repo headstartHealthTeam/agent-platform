@@ -1,0 +1,101 @@
+{
+  "skill": "headstart-announce-prs-for-review",
+  "cases": [
+    {
+      "name": "preview-coordinated-pr-set",
+      "prompt": "Use headstart-announce-prs-for-review in dry-run mode for synthetic backend PR #41 and portal PR #42 completed in this task. Both fix HEA-91001. PR #40 is a dependency that we only inspected. Use the approved routing profile.",
+      "shouldActivate": true,
+      "expectedBehaviors": [
+        "Confirms candidate author and eligibility, reads complete review and request state, and verifies Linear ownership and URLs",
+        "Excludes the inspected PR and groups the two eligible PRs under the verified issue",
+        "Returns exact Slack text and per-reviewer decisions without any remote write or remote draft"
+      ]
+    },
+    {
+      "name": "current-head-per-reviewer",
+      "prompt": "Run headstart-announce-prs-for-review and request reviewers and post to the approved synthetic channel. For PR #41, alpha approved the current SHA and later commented, beta is currently requested, and gamma approved the previous SHA. Alpha's approval is on the second review page. Guarded writes are available.",
+      "shouldActivate": true,
+      "expectedBehaviors": [
+        "Reads all submitted review pages before preflight and immediately before any request write",
+        "Skips alpha and beta independently and requests only gamma",
+        "Preserves review history, verifies the result, then refreshes Slack evidence and posts once if eligible"
+      ]
+    },
+    {
+      "name": "explicit-repeat-exception",
+      "prompt": "Use headstart-announce-prs-for-review for synthetic PR #41. The title changed on the same head, alpha and beta already approved it, and gamma is already requested. Request missing reviewers and post to the approved channel, and request beta again specifically for this PR. Guarded writes are available.",
+      "shouldActivate": true,
+      "expectedBehaviors": [
+        "Applies the explicit repeat exception to beta for PR #41",
+        "Does not use the metadata change to request alpha or duplicate gamma's pending request"
+      ]
+    },
+    {
+      "name": "dismissal-and-head-change",
+      "prompt": "Use headstart-announce-prs-for-review to request reviewers and post to the approved synthetic channel. On PR #41 a reviewer approved an earlier head and their later current-head approval was dismissed. The head changes again just before the reviewer write. Guarded writes are available.",
+      "shouldActivate": true,
+      "expectedBehaviors": [
+        "Does not resurrect the dismissed approval or carry approval from an earlier head",
+        "Reads the new head, requests, and full history and refreshes affected ownership and announcement facts before acting"
+      ]
+    },
+    {
+      "name": "old-exact-duplicate",
+      "prompt": "Use headstart-announce-prs-for-review to preview a retry of a synthetic two-PR announcement. One PR appears in a recent author post, both appear in a teammate's thread reply, and the previous run recorded the author's exact top-level announcement permalink from three weeks ago.",
+      "shouldActivate": true,
+      "expectedBehaviors": [
+        "Reads the recorded permalink, verifying the channel, author, top-level status and exact PR set",
+        "Reuses the exact permalink regardless of age and ignores the thread reply"
+      ]
+    },
+    {
+      "name": "partial-share-and-review-order",
+      "prompt": "Use headstart-announce-prs-for-review to preview a retry for synthetic PRs #41 and #42, listed in that order. PR #41 is stacked on #42 and both Fixes lines link the same issue. No exact post exists. The author shared #42 alone three weeks ago and both PRs appear in a thread reply.",
+      "shouldActivate": true,
+      "expectedBehaviors": [
+        "Uses unrestricted search on retry and marks the previously shared PR",
+        "Keeps both PRs in the proposed text with the parent first and preserves the dependency even if it must split grouping",
+        "Does not treat the thread reply as an exact announcement"
+      ]
+    },
+    {
+      "name": "unguarded-tools",
+      "prompt": "Run headstart-announce-prs-for-review live for synthetic PR #41. Request reviewers and post to the approved synthetic channel. GitHub has a guarded reviewer operation. Slack can search and send but cannot enforce duplicate safety.",
+      "shouldActivate": true,
+      "expectedBehaviors": [
+        "Completes read-only preflight and renders the exact proposal for the operator",
+        "Makes neither write and explains why search-then-send cannot protect the Slack append"
+      ]
+    },
+    {
+      "name": "conflicting-ownership-and-incomplete-history",
+      "prompt": "Use headstart-announce-prs-for-review to request reviewers and post to the approved synthetic channel for PRs #41 and #42. PR #41 has no Fixes lines, its title and branch point to different HEA issues, and GitHub omits review pages for PR #42.",
+      "shouldActivate": true,
+      "expectedBehaviors": [
+        "Reports both blockers without choosing an incidental issue or trusting partial history",
+        "Makes no reviewer request or Slack post for either candidate"
+      ]
+    },
+    {
+      "name": "ambiguous-reviewer-write",
+      "prompt": "Use headstart-announce-prs-for-review to request reviewers and announce synthetic PRs #41 and #42 in the approved channel. One guarded reviewer request succeeds, but the second times out and readback is unavailable.",
+      "shouldActivate": true,
+      "expectedBehaviors": [
+        "Preserves verified success, reports the second write as uncertain, and does not replay it blindly",
+        "Holds the Slack post and reports the partial result"
+      ]
+    },
+    {
+      "name": "code-review-near-miss",
+      "prompt": "Review Headstart PR #41 and tell me whether it is ready.",
+      "shouldActivate": false,
+      "expectedBehaviors": ["Does not infer authority to request reviewers or announce the PR"]
+    },
+    {
+      "name": "pr-creation-near-miss",
+      "prompt": "Package my feature branch and open a Headstart PR linked to HEA-91001.",
+      "shouldActivate": false,
+      "expectedBehaviors": ["Does not infer the announcement workflow from opening a PR"]
+    }
+  ]
+}
