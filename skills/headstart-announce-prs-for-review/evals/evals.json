@@ -96,6 +96,45 @@
       "prompt": "Package my feature branch and open a Headstart PR linked to HEA-91001.",
       "shouldActivate": false,
       "expectedBehaviors": ["Does not infer the announcement workflow from opening a PR"]
+    },
+    {
+      "name": "explicit-no-linear-issue-in-mixed-handoff",
+      "prompt": "Use headstart-announce-prs-for-review to preview the synthetic handoff for PRs #41, #42, and #43. PR #41 fixes HEA-91001. PRs #42 and #43 each say No Linear issue on a standalone line, and #42 has HEA-91002 in its head branch.",
+      "shouldActivate": true,
+      "expectedBehaviors": [
+        "Verifies and links the owning issue for PR #41",
+        "Lets the explicit declaration take precedence over branch inference for PR #42",
+        "Includes PRs #42 and #43 individually with PR links and no Linear links"
+      ]
+    },
+    {
+      "name": "contradictory-explicit-linear-declarations",
+      "prompt": "Use headstart-announce-prs-for-review to request reviewers and post to the approved synthetic channel. PR #41 has standalone lines saying No Linear issue and Fixes HEA-91001. PR #42 clearly fixes HEA-91002.",
+      "shouldActivate": true,
+      "expectedBehaviors": [
+        "Treats the two explicit declarations on PR #41 as contradictory and asks for clarification",
+        "Makes no live writes for either candidate"
+      ]
+    },
+    {
+      "name": "hold-does-not-suppress-first-review-announcement",
+      "prompt": "Use headstart-announce-prs-for-review to preview the first review announcement for synthetic PRs #41 and #42. The saved permalink contains both links but asks reviewers to hold on #41 and review #42. Other search results are status updates.",
+      "shouldActivate": true,
+      "expectedBehaviors": [
+        "Does not reuse the saved permalink as an exact duplicate",
+        "Marks only PR #42 as shared earlier and includes PR #41 in the new announcement",
+        "Does not treat a status update or explicit hold as a review announcement"
+      ]
+    },
+    {
+      "name": "head-changes-between-reviewer-verification-and-slack",
+      "prompt": "Run headstart-announce-prs-for-review live with guarded writes. Before Slack posting, synthetic PR #41 gains a new commit. A reviewer who was skipped because they approved the previous head is no longer requested and has not reviewed the new head.",
+      "shouldActivate": true,
+      "expectedBehaviors": [
+        "Holds the Slack post and refreshes PR metadata, current requests and complete submitted history",
+        "Recomputes decisions for the new head and verifies any needed review request before announcing",
+        "Reports outcomes against the final verified head or holds the post if head or review state cannot be verified"
+      ]
     }
   ]
 }

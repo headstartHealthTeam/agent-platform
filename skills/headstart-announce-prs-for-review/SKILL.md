@@ -40,14 +40,17 @@ each run. Process one candidate set sequentially.
    draft flag, title and body, head SHA, base and head branches, current requested reviewers,
    and complete submitted review history. Read every page with review ID, reviewer, state,
    commit SHA, and chronology. Incomplete or contradictory evidence blocks the live run.
-3. Resolve Linear ownership from standalone `Fixes HEA-123` lines in the current body. Allow
-   the release format `Fixes HEA-123 - Issue title`. Several valid `Fixes` lines explicitly
-   declare joint ownership. Without a valid closing reference, use a single HEA identifier
-   from the title, then the head branch. Without `Fixes` authority, conflicting title and
+3. Resolve each candidate's Linear ownership from its current PR body, using the documented
+   forms below. A standalone `No Linear issue` explicitly declares that there is no owning
+   issue and takes precedence over HEA identifiers in the title or branch. If the body also
+   contains a `Fixes HEA-…` directive, stop for clarification.
+   Otherwise, standalone `Fixes HEA-123` and `Fixes HEA-123 - Issue title` lines declare
+   ownership. Several valid `Fixes` lines declare joint ownership. With neither declaration,
+   use a single HEA identifier in the title, then the head branch. Conflicting title and
    branch IDs, multiple plausible IDs, or a malformed ownership directive require clarification.
    Ignore `Refs`, incidental prose, and dependency references as ownership signals. Verify
-   each owning issue and its canonical URL in Linear. Missing or conflicting ownership blocks
-   the entire live run.
+   each declared or inferred issue and its canonical URL in Linear. Missing or conflicting
+   ownership blocks the entire live run.
 4. Evaluate each configured reviewer independently using the rules below. Establish explicit
    review dependencies from the task, PR metadata, or a base branch matching a candidate's
    head branch in the same repository. Verify the order and stop live execution on a cycle
@@ -86,14 +89,18 @@ each run. Process one candidate set sequentially.
   older, or whose timing is unknown. If duplicate evidence remains incomplete, hold live writes.
 - Page through results and verify author, channel, top-level status, and the full set of PR
   links in each matched message. Compare by repository and PR number regardless of link label
-  or order. An exact set is already announced. Reuse its permalink. For overlaps without an
-  exact match, include the complete set with `_(shared earlier)_` beside previously shared PRs.
-  A reply, another author's post, or a search snippet alone cannot establish an exact duplicate.
-- Group PRs by identical owning Linear issue sets and use the repository-specific link labels
-  in the reference. If grouping would hide a prerequisite, split affected items and keep review
-  order clear. Use numbered items when review order matters. Give each item one sentence on
-  the change and any material dependency or limit. Use only team-appropriate information.
-  Omit PHI, secrets, reviewer mentions, and broad notifications.
+  or order. For an exact duplicate, the post must contain the exact PR set and positively ask
+  for review or announce readiness for every PR in it. Apply this rule to a saved permalink too.
+  A status update, a hold, or a message without clear readiness for a PR does not count for that
+  PR. For overlaps without an exact match, mark only PRs with a verified prior review announcement
+  as `_(shared earlier)_`. A reply, another author's post, or a search snippet alone cannot establish
+  an exact duplicate.
+- Group PRs by identical owning Linear issue sets. Give each PR with an explicit `No Linear issue`
+  declaration its own item without a Linear link. Use the repository-specific link labels in the
+  reference. If grouping would hide a prerequisite, split affected items and keep review order
+  clear. Use numbered items when review order matters. Give each item one sentence on the change
+  and any material dependency or limit. Use only team-appropriate information. Omit PHI, secrets,
+  reviewer mentions, and broad notifications.
 
 ## Apply or hand off
 
@@ -113,9 +120,14 @@ When the required protections are available:
 
 1. Apply only the still-needed review requests. Verify each result in GitHub. If any request
    fails or remains ambiguous, keep successful requests in place and hold the Slack post.
-2. Recheck PR eligibility and relevant heads before posting. Refresh Slack duplicate evidence
-   immediately before posting. Reuse an exact existing post, or send one top-level announcement
-   under the verified identity without a thread target. Read it back and capture its permalink.
+2. Recheck PR eligibility and compare each head against the head used for its verified reviewer
+   decisions. If any head has changed, hold the Slack post. Refresh the affected preflight and
+   announcement facts, then rerun the reviewer decisions and step 1 for each affected PR against
+   its current head. Repeat the freshness check before posting. If current-head reviewer outcomes
+   cannot be verified or the heads keep changing, report the blocker and hold the post. Report
+   reviewer outcomes against the final verified heads. Refresh Slack duplicate evidence immediately
+   before posting. Reuse a verified exact announcement, or send one top-level announcement under
+   the verified identity without a thread target. Read it back and capture its permalink.
 3. If a response is lost, verify the owning system before recovery. On Slack rate limits, honor
    its retry guidance and repeat preflight before retrying. If the post fails after review
    requests succeeded, report the partial result and keep the requests. If a write cannot be

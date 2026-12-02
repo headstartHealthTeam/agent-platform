@@ -27,9 +27,9 @@ conditions or previous Slack permalink. The pipeline owns its earlier stages.
 Label the standard Headstart repositories `Backend #N`, `Frontend #N`, `Admin #N`, and
 `Website #N` for `headstart-health-backend`, `headstart-health-frontend`,
 `headstart-health-admin-panel`, and `headstart-health-website` respectively. Use
-`<repository-name> #N` for other repositories. Link each Linear issue and PR using the chosen
-Slack provider's supported syntax. Verify that the labels, destinations, and order survive
-rendering. For example:
+`<repository-name> #N` for other repositories. Link each PR and its verified Linear issues using
+Slack's supported link syntax. Give a PR that explicitly declares `No Linear issue` its own item
+with only the PR link. Verify that the labels, destinations, and order survive rendering.
 
 ```markdown
 Ready for review, in review order
@@ -46,6 +46,7 @@ handoff, with only links, heads, decisions, and the minimum text needed to verif
 
 When a write capability lacks the required protection, the authorized operator can finish the
 proposed steps while coordinating a single sender. Recheck current GitHub reviewer state before
-requesting anyone and check Slack for an exact match before posting. If the message already
-exists, use its permalink. If a previous write is uncertain, confirm what happened in the
+requesting anyone and check Slack for a matching review announcement before posting. An exact PR
+set match must positively invite review or announce readiness for every PR to qualify for reuse.
+If a previous write is uncertain, confirm what happened in the
 owning system before taking another action.
