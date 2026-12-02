@@ -62,6 +62,9 @@ jobs:
         timeout-minutes: 5
         run: node node_modules/corepack/dist/corepack.js install
 
+      - name: Test CodeRabbit advisory boundaries
+        run: node --test actions/coderabbit-advisory/coderabbit-advisory.test.cjs
+
       - name: Run quality checks
         env:
           COREPACK_ENABLE_NETWORK: '0'

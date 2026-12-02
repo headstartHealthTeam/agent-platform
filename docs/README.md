@@ -22,6 +22,9 @@ has not worked in this repository before.
 | Complete the managed runtime foundation                            | [Managed runtime completion roadmap](managed-runtime-completion-roadmap.md)                     | [Managed workflow architecture](codex-managed-workflow-architecture.md), [Codex runner](../apps/codex-runner/README.md)                                                    |
 | Change repository-wide engineering policy                          | [Repository guide](../AGENTS.md)                                                                | [Testing and release](../standards/testing-and-release.md), [security and data handling](../standards/security-and-data-handling.md)                                       |
 
+For the shared bot-only review policy and adoption procedure, see
+[CodeRabbit advisory reviews](../actions/coderabbit-advisory/README.md).
+
 ## Choose The Smallest Durable Shape
 
 For the prepared credentialing runtime and application release boundary, see
