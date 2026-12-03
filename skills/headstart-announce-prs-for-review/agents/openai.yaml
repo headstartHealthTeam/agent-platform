@@ -1,0 +1,6 @@
+interface:
+  display_name: Announce Headstart PRs for Review
+  short_description: Prepare a deduplicated PR review handoff
+  default_prompt: 'Use $headstart-announce-prs-for-review to preview the reviewer requests and Slack announcement for the completed Headstart PRs in this task.'
+policy:
+  allow_implicit_invocation: false
