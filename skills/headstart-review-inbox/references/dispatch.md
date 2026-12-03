@@ -1,0 +1,57 @@
+# Dispatch and verdicts
+
+## Reserve and hand off
+
+Verify current PR state, head and base, pending reviewers, and submitted review history with complete
+pagination. Respect the request's hold, skip, or operator choice. An effective approval on the
+current head satisfies that review. Reuse the same assignment for reminders and cross-posts.
+For a coordinated set, preserve dependency order and include already reviewed companion PRs
+with their exact-head receipts. Assign only the unresolved scope for a new verdict. A withdrawal
+cancels the affected pending work and takes priority over earlier authorization.
+
+Reserve one dispatch token under the canonical ledger lock. Record the request identities, actual
+operator instruction, posting scope, exact PR heads and bases, and pinned review skill revision.
+Include the coordinator link, ledger location, verified source links, scoped PRs, known dependencies,
+and receipt expectations in the review chat handoff. Record the returned chat and host IDs.
+If launch status is uncertain, reconcile the reservation and any returned client ID before retrying.
+The review chat handles follow-ups on its assignment and routes unrelated requests to the coordinator.
+
+## Make or reconcile a decision
+
+- Automatic start or **Review with me first** authorizes evidence gathering and an inbox
+  recommendation. **Review and post** authorizes a verdict within the named scope. **Approve if
+  clean** authorizes approval. Carry forward the actual choice and its scope. Silence, timeouts,
+  broad reminders, and choices on other PRs grant no posting authority.
+- On a first review, consolidate material blockers with their trigger, impact, and closing evidence.
+  On a re-review, check prior blockers and their fixes on the current heads, then inspect changed
+  paths. Before posting any materially new blocker, give the operator the practical impact and
+  evidence and obtain their decision. Hold the affected verdict while they decide. After two
+  changes-requested rounds on the PR or coordinated set, route further blocking cases through
+  a walkthrough with the operator and author or an explicit operator decision. Count one
+  coordinated verdict as one round. A clean review can conclude normally.
+- Before an authorized verdict, re-read the exact head, base, PR state, required checks, and complete
+  submitted review history. Recheck affected evidence if the candidate changed. Preserve later
+  dismissals and superseding decisions. Post at most one authorized verdict on the verified head and
+  read it back. If the operator approved directly in GitHub in the meantime, reconcile that review
+  ID and close the pending decision when the current head and effective approval match. An aggregate
+  GitHub **Approved** label alone does not prove the current commit received that review.
+- A pending review request is distinct from a required approval. Before any separately authorized
+  reviewer-request write, verify the current head, requests, and paginated submitted history for
+  each reviewer. Skip anyone already requested or effectively approved on the current head.
+  A base advance or CI rerun alone does not reopen their review.
+
+## Report and track the outcome
+
+Give the coordinator a compact receipt with the request and worker IDs, pinned skill revision,
+reviewed heads and bases, findings, actual checks and limits, verdict or recommendation, and
+remaining actions and owners. For a posted verdict, include the verified GitHub review link and
+review ID. The coordinator reports the recommendation and subsequent posted verdict separately and
+records each delivery once. Keep approval, merge, deployment, activation, and live acceptance
+distinct. Report release order and dependencies that still hold up rollout even when the PR
+passed review. Report skipped or advisory checks only when relevant to the result.
+
+Where the operator has explicitly authorized Slack tracking, reuse their existing reactions.
+Add eyes on the verified original request once authorized review has started. A Slack checkmark
+requires verified current approvals for every PR named in that message. Record the source message,
+actor, and readback. Track the original reply when it contains the request. External messages,
+historical backfills, and other reactions are outside this tracking grant.
