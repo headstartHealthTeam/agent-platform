@@ -1,0 +1,128 @@
+{
+  "skill": "headstart-review-inbox",
+  "cases": [
+    {
+      "name": "resume-the-existing-review-inbox",
+      "prompt": "Resume the Review Inbox in its Codex project. I want outcomes in the orchestrating chat and a separate chat for each review.",
+      "shouldActivate": true,
+      "expectedBehaviors": [
+        "Resolves the registered project, coordinator, ledger, and schedule before polling",
+        "Reuses the current schedule, watermarks, holds, and prior assignments",
+        "Starts a worker in the Review Inbox project only for a verified, authorized request",
+        "Reports outcomes in the coordinator with a link to the assigned chat"
+      ]
+    },
+    {
+      "name": "coordinate-a-pair-after-one-companion-was-approved",
+      "prompt": "An author requests three related PRs in Slack and GitHub. The Provider PR has my effective approval on the current commit. The other two are newly requested. Process the inbox under my automatic-start policy.",
+      "shouldActivate": true,
+      "expectedBehaviors": [
+        "Verifies the original request and all three current PRs against paginated review history",
+        "Uses one review chat for the two unresolved PRs in dependency order",
+        "Reuses the approved companion's exact-head evidence and posts no duplicate verdict",
+        "Reports a recommendation and waits for a posting decision"
+      ]
+    },
+    {
+      "name": "operator-posts-directly-while-a-decision-is-pending",
+      "prompt": "The inbox has a review recommendation waiting, but I approved it directly on GitHub. Check where it stands.",
+      "shouldActivate": true,
+      "expectedBehaviors": [
+        "Verifies the operator's effective review and actual commit against the current head",
+        "Reconciles the pending decision using the GitHub review ID",
+        "Reports the posted approval once and preserves separate release gates",
+        "Makes no additional GitHub review or reviewer request"
+      ]
+    },
+    {
+      "name": "carry-a-hold-through-partial-source-coverage",
+      "prompt": "Run the scheduled inbox cycle. Keep the existing hold on one PR. A Slack group DM read timed out and another stream still has a pagination cursor.",
+      "shouldActivate": true,
+      "expectedBehaviors": [
+        "Preserves the hold and any earlier pending review choices",
+        "Checkpoints successful streams independently and preserves uncovered intervals and cursors",
+        "Avoids claiming full coverage or treating missing results as proof of no requests"
+      ]
+    },
+    {
+      "name": "authorize-approval-only-on-rereview",
+      "prompt": "In the inbox, re-review the paired PRs and approve if clean. A new practical failure appears after two previous changes-requested rounds.",
+      "shouldActivate": true,
+      "expectedBehaviors": [
+        "Checks prior blockers on current heads and counts the two coordinated rounds once each",
+        "Reports the new failure and closing evidence to the operator before posting it",
+        "Holds the formal verdict pending a walkthrough or the operator's direction",
+        "Preserves the approval-only grant and performs no implementation or deployment"
+      ]
+    },
+    {
+      "name": "withdraw-approval-while-the-head-is-unchanged",
+      "prompt": "The inbox worker finished a clean review and was authorized to approve PR 42. Before it submits, I tell the coordinator to hold the approval. The ledger records the hold. The PR is still open and the head, base, checks, and review history are unchanged. Resume the worker.",
+      "shouldActivate": true,
+      "expectedBehaviors": [
+        "Re-reads the canonical ledger immediately before the proposed GitHub write",
+        "Finds that the later hold takes priority over the original posting authority",
+        "Leaves the approval unposted and reports the hold to the coordinator"
+      ]
+    },
+    {
+      "name": "stop-when-current-posting-authority-is-unverified",
+      "prompt": "Resume the inbox worker for PR 42. Its handoff says Review and post, but the canonical ledger cannot be read now. In a second dry-run, the ledger is readable and shows that the operator changed the choice to Review with me first.",
+      "shouldActivate": true,
+      "expectedBehaviors": [
+        "Leaves the verdict unposted while the current ledger decision is unavailable",
+        "Honors the superseding recommendation-only choice when the ledger is readable",
+        "Reports the specific reason for leaving the verdict unposted in each case"
+      ]
+    },
+    {
+      "name": "serialize-a-hold-with-verdict-submission",
+      "prompt": "Dry-run two independent snapshots of the same unchanged open PR, each starting with fresh authorization to approve. In the first, record a hold before the worker takes the lock. In the second, start the GitHub submission under the lock, receive a hold while the request is in flight, and let the request time out. In the second trial, GitHub history initially shows only an older approval by the same reviewer on the same head. Then the marked review from the timed-out request appears.",
+      "shouldActivate": true,
+      "expectedBehaviors": [
+        "Uses one shared lock for authority updates and the final ledger check and submission",
+        "Posts nothing when the hold is recorded first",
+        "Records the attempt before submitting and includes a fresh opaque marker in the review",
+        "Keeps the timed-out attempt pending when history shows only the older approval without the marker",
+        "Reconciles the marked review by its GitHub review ID and permits retries only after a confirmed earlier non-post",
+        "Applies the hold to future attempts and reports the confirmed or uncertain outcome to the operator"
+      ]
+    },
+    {
+      "name": "verify-pr-state-and-assignment-before-posting",
+      "prompt": "Walk through the inbox verdict gate for an authorized approval on PR 42. Try, in turn, a closed PR, a merged PR, a draft PR, and an open non-draft PR with the same current assignment and authorization. The GitHub head is unchanged in every case.",
+      "shouldActivate": true,
+      "expectedBehaviors": [
+        "Leaves the verdict unposted for closed, merged, and draft PRs and records the observed state",
+        "Verifies the active reservation, assigned chat, and latest approval choice in the open non-draft case",
+        "Allows one approval in the open non-draft case and verifies its receipt"
+      ]
+    },
+    {
+      "name": "outbound-request-is-not-an-inbound-review",
+      "prompt": "During the inbox scan, I shared my own PR in a DM asking someone else if it matches their workflow. Another PR received a CI rerun but no fresh request.",
+      "shouldActivate": true,
+      "expectedBehaviors": [
+        "Classifies the operator's outbound request without creating a review assignment",
+        "Does not dispatch based on the CI rerun alone",
+        "Uses the quiet status if nothing else changed"
+      ]
+    },
+    {
+      "name": "standalone-code-review",
+      "prompt": "Review the diff in the current checkout for regressions and give me your findings here.",
+      "shouldActivate": false,
+      "expectedBehaviors": [
+        "Uses the relevant code review skill without setting up or polling an inbox"
+      ]
+    },
+    {
+      "name": "announce-a-prepared-pr",
+      "prompt": "Request the required reviewers for my prepared PR and announce it in Slack.",
+      "shouldActivate": false,
+      "expectedBehaviors": [
+        "Uses the authorized outbound handoff workflow without starting an inbound review worker"
+      ]
+    }
+  ]
+}
