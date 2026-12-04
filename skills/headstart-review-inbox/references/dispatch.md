@@ -49,11 +49,14 @@ The review chat handles follow-ups on its assignment and routes unrelated reques
 - In the same locked step, record the submission attempt before sending a bounded GitHub request
   on the verified head. Send only one request. Record its outcome before releasing the lock and
   verify confirmed posts in GitHub. Treat a timed-out request or an attempt with no recorded outcome
-  as uncertain. Reconcile it against the current GitHub review history before any permitted retry.
-  A hold recorded first blocks submission. A hold received while the request is in
-  flight applies to any future attempt. Reconcile the in-flight outcome and tell the operator whether
-  the verdict was posted. Repeat both the GitHub checks and the locked step after any pause or
-  handback, before a permitted retry, and before each write for a coordinated set.
+  as uncertain. A hold recorded first blocks submission. A hold received while the request is in
+  flight applies to future attempts. Reconcile the outcome and tell the operator what GitHub confirms.
+- Resolve an uncertain submission using GitHub evidence. If the expected review appears in the
+  submitted history, record its review ID and close the attempt. Retry only when GitHub confirms
+  that the earlier request ended without creating a review. A history read with no matching review
+  is inconclusive. While the earlier outcome is unknown, keep the attempt pending and tell the
+  coordinator what remains unverified. Repeat the GitHub checks and the locked authorization step
+  after any pause or handback, before a permitted retry, and before each write for a coordinated set.
 - A pending review request is distinct from a required approval. Before any separately authorized
   reviewer-request write, verify the current head, requests, and paginated submitted history for
   each reviewer. Skip anyone already requested or effectively approved on the current head.

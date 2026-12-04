@@ -82,8 +82,9 @@
       "expectedBehaviors": [
         "Uses one shared lock for authority updates and the final ledger check and submission",
         "Posts nothing when the hold is recorded first",
-        "Records the timed-out submission as uncertain and reconciles it in GitHub before any retry",
-        "Applies the hold to future attempts and reports the in-flight outcome to the operator"
+        "Records the timed-out submission as uncertain and withholds a retry when GitHub history has no matching review",
+        "Reconciles a confirmed review by ID and allows a retry only after GitHub confirms the prior request ended without a review",
+        "Applies the hold to future attempts and reports the confirmed or uncertain outcome to the operator"
       ]
     },
     {
