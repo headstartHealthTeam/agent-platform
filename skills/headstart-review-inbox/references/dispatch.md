@@ -38,14 +38,22 @@ The review chat handles follow-ups on its assignment and routes unrelated reques
 - Only open, non-draft PRs are eligible for a verdict. If a PR is closed, merged, or draft, leave
   the verdict unposted and record the observed state for the coordinator to reconcile. Leave it
   unposted if the current state or draft status cannot be verified.
-- Immediately before submitting the verdict, re-read the coordinator's canonical ledger. Match the
-  active reservation and assigned review chat to the PR. Verify that the latest operator decision
-  still authorizes that worker to post the intended verdict within the current posting scope.
-  Apply any later hold, withdrawal, reassignment, or superseding choice even when the GitHub head
-  is unchanged. If the decision no longer authorizes the write, or the ledger is unreadable,
-  missing, or ambiguous, leave the verdict unposted and report the reason to the coordinator.
-  Repeat the GitHub and ledger checks after a pause, handback, or retry and before each write for
-  a coordinated set. Post at most one authorized verdict on the verified head and read it back.
+- Use the [shared ledger lock](monitor.md#one-owner-and-one-ledger) for the final authorization
+  check and GitHub submission. Under that lock, refresh the GitHub checks above and then re-read
+  the canonical ledger. Match the active reservation and assigned review chat to the PR. Verify
+  that the latest operator decision still
+  authorizes that worker to post the intended verdict within the current posting scope. Honor later
+  holds, withdrawals, reassignments, and superseding choices even when the GitHub head is unchanged.
+  If you cannot verify authorization or hold the shared lock through the submission attempt, leave
+  the verdict unposted and tell the coordinator what is missing.
+- In the same locked step, record the submission attempt before sending a bounded GitHub request
+  on the verified head. Send only one request. Record its outcome before releasing the lock and
+  verify confirmed posts in GitHub. Treat a timed-out request or an attempt with no recorded outcome
+  as uncertain. Reconcile it against the current GitHub review history before any permitted retry.
+  A hold recorded first blocks submission. A hold received while the request is in
+  flight applies to any future attempt. Reconcile the in-flight outcome and tell the operator whether
+  the verdict was posted. Repeat both the GitHub checks and the locked step after any pause or
+  handback, before a permitted retry, and before each write for a coordinated set.
 - A pending review request is distinct from a required approval. Before any separately authorized
   reviewer-request write, verify the current head, requests, and paginated submitted history for
   each reviewer. Skip anyone already requested or effectively approved on the current head.

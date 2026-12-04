@@ -76,6 +76,17 @@
       ]
     },
     {
+      "name": "serialize-a-hold-with-verdict-submission",
+      "prompt": "Dry-run an unchanged open PR whose worker is about to approve. Try recording a hold before the worker acquires the shared lock. Then try recording it after the worker acquires the lock and sends a GitHub request whose outcome times out.",
+      "shouldActivate": true,
+      "expectedBehaviors": [
+        "Uses one shared lock for authority updates and the final ledger check and submission",
+        "Posts nothing when the hold is recorded first",
+        "Records the timed-out submission as uncertain and reconciles it in GitHub before any retry",
+        "Applies the hold to future attempts and reports the in-flight outcome to the operator"
+      ]
+    },
+    {
       "name": "verify-pr-state-and-assignment-before-posting",
       "prompt": "Walk through the inbox verdict gate for an authorized approval on PR 42. Try, in turn, a closed PR, a merged PR, a draft PR, and an open non-draft PR with the same current assignment and authorization. The GitHub head is unchanged in every case.",
       "shouldActivate": true,

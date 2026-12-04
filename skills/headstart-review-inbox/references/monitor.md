@@ -41,7 +41,10 @@ Store per-source coverage, request identities, explicit choices and holds, dispa
 worker IDs and receipts, and delivered notifications in the canonical ledger outside source
 control. Write only the minimum operational metadata. Use an exclusive reservation and atomic
 update or an equivalent compare-and-set mechanism. Re-read the current record before updating
-it and preserve concurrent changes. When the scheduled owner moves, verify the previous owner
+it and preserve concurrent changes. Use the same shared lock for the final verdict submission
+and any updates to its posting authority, including holds, withdrawals, and reassignments.
+An atomic ledger update by itself cannot guard a later GitHub call. When the scheduled owner
+moves, verify the previous owner
 has stopped, transfer the existing schedule and ledger registration, and resume from the saved
 watermarks. Preserve pending reviews, holds, decisions, and delivery history.
 
