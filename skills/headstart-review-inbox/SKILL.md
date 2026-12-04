@@ -41,7 +41,8 @@ missing dependency. A read-only inbox scan can still run with the sources that a
 ## Authority
 
 The coordinator reads connected sources, maintains authorized inbox state, and dispatches work.
-Reviewers gather evidence and post only authorized verdicts on the current commits. Review
-authorization leaves implementation with the author or maintainer. Reviewer requests, merge,
-deployment, remote jobs, access or data changes, activation, and external messages each require
-their own applicable authority. Use the narrow Slack reaction rules only when explicitly configured.
+Reviewers gather evidence and check the current inbox decision and GitHub state before posting
+each verdict. Review authorization leaves implementation with the author or maintainer.
+Reviewer requests, merge, deployment, remote jobs, access or data changes, activation, and external
+messages each require their own applicable authority. Use the narrow Slack reaction rules only when
+explicitly configured.

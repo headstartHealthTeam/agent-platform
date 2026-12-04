@@ -29,12 +29,23 @@ The review chat handles follow-ups on its assignment and routes unrelated reques
   changes-requested rounds on the PR or coordinated set, route further blocking cases through
   a walkthrough with the operator and author or an explicit operator decision. Count one
   coordinated verdict as one round. A clean review can conclude normally.
-- Before an authorized verdict, re-read the exact head, base, PR state, required checks, and complete
+- Before each verdict write, re-read the exact head, base, PR state, required checks, and complete
   submitted review history. Recheck affected evidence if the candidate changed. Preserve later
-  dismissals and superseding decisions. Post at most one authorized verdict on the verified head and
-  read it back. If the operator approved directly in GitHub in the meantime, reconcile that review
-  ID and close the pending decision when the current head and effective approval match. An aggregate
-  GitHub **Approved** label alone does not prove the current commit received that review.
+  dismissals and superseding decisions. If the operator approved directly in GitHub in the meantime,
+  reconcile that review ID and close the pending decision when the current head and effective
+  approval match. An aggregate GitHub **Approved** label alone does not prove the current commit
+  received that review.
+- Only open, non-draft PRs are eligible for a verdict. If a PR is closed, merged, or draft, leave
+  the verdict unposted and record the observed state for the coordinator to reconcile. Leave it
+  unposted if the current state or draft status cannot be verified.
+- Immediately before submitting the verdict, re-read the coordinator's canonical ledger. Match the
+  active reservation and assigned review chat to the PR. Verify that the latest operator decision
+  still authorizes that worker to post the intended verdict within the current posting scope.
+  Apply any later hold, withdrawal, reassignment, or superseding choice even when the GitHub head
+  is unchanged. If the decision no longer authorizes the write, or the ledger is unreadable,
+  missing, or ambiguous, leave the verdict unposted and report the reason to the coordinator.
+  Repeat the GitHub and ledger checks after a pause, handback, or retry and before each write for
+  a coordinated set. Post at most one authorized verdict on the verified head and read it back.
 - A pending review request is distinct from a required approval. Before any separately authorized
   reviewer-request write, verify the current head, requests, and paginated submitted history for
   each reviewer. Skip anyone already requested or effectively approved on the current head.
