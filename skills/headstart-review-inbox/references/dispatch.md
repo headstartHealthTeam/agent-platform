@@ -47,14 +47,18 @@ The review chat handles follow-ups on its assignment and routes unrelated reques
   If you cannot verify authorization or hold the shared lock through the submission attempt, leave
   the verdict unposted and tell the coordinator what is missing.
 - In the same locked step, record the submission attempt before sending a bounded GitHub request
-  on the verified head. Send only one request. Record its outcome before releasing the lock and
-  verify confirmed posts in GitHub. Treat a timed-out request or an attempt with no recorded outcome
-  as uncertain. A hold recorded first blocks submission. A hold received while the request is in
-  flight applies to future attempts. Reconcile the outcome and tell the operator what GitHub confirms.
-- Resolve an uncertain submission using GitHub evidence. If the expected review appears in the
-  submitted history, record its review ID and close the attempt. Retry only when GitHub confirms
-  that the earlier request ended without creating a review. A history read with no matching review
-  is inconclusive. While the earlier outcome is unknown, keep the attempt pending and tell the
+  on the verified head. Generate a fresh random attempt ID and include it in the review body as a
+  Markdown comment. Use only that opaque ID in the marker. Send only one request for the attempt.
+  Record its outcome before releasing the lock and verify confirmed posts in GitHub. Treat a
+  timed-out request or an attempt with no recorded outcome as uncertain. A hold recorded first
+  blocks submission. A hold received while the request is in flight applies to future attempts.
+  Reconcile the outcome and tell the operator what GitHub confirms.
+- For an uncertain submission, match the unique attempt marker in the submitted review on the
+  expected PR, head, reviewer, and verdict. Record the matched GitHub review ID and close the
+  attempt. An older review or a review without the marker cannot confirm that attempt. Retry only
+  when GitHub confirms that the earlier request ended without creating a review, then use a new
+  attempt ID. A history read with no matching review is inconclusive. If the outcome is unknown or
+  the available tools cannot preserve or read the marker, keep the attempt pending and tell the
   coordinator what remains unverified. Repeat the GitHub checks and the locked authorization step
   after any pause or handback, before a permitted retry, and before each write for a coordinated set.
 - A pending review request is distinct from a required approval. Before any separately authorized

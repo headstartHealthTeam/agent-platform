@@ -77,13 +77,14 @@
     },
     {
       "name": "serialize-a-hold-with-verdict-submission",
-      "prompt": "Dry-run an unchanged open PR whose worker is about to approve. Try recording a hold before the worker acquires the shared lock. Then try recording it after the worker acquires the lock and sends a GitHub request whose outcome times out.",
+      "prompt": "Dry-run an unchanged open PR whose worker is about to approve. First record a hold before the worker acquires the lock. Then record it while a GitHub request is in flight and times out. GitHub history initially shows only an older approval by the same reviewer on the same head. Then the timed-out request's marked review appears.",
       "shouldActivate": true,
       "expectedBehaviors": [
         "Uses one shared lock for authority updates and the final ledger check and submission",
         "Posts nothing when the hold is recorded first",
-        "Records the timed-out submission as uncertain and withholds a retry when GitHub history has no matching review",
-        "Reconciles a confirmed review by ID and allows a retry only after GitHub confirms the prior request ended without a review",
+        "Records the attempt before submitting and includes a fresh opaque marker in the review",
+        "Keeps the timed-out attempt pending when history shows only the older approval without the marker",
+        "Reconciles the marked review by its GitHub review ID and permits retries only after a confirmed earlier non-post",
         "Applies the hold to future attempts and reports the confirmed or uncertain outcome to the operator"
       ]
     },
