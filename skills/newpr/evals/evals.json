@@ -1,0 +1,78 @@
+{
+  "skill": "newpr",
+  "cases": [
+    {
+      "name": "open-ready-feature-pr",
+      "prompt": "Use $newpr to open a ready PR for HEA-123 from my backend fix.",
+      "shouldActivate": true,
+      "expectedBehaviors": [
+        "Uses the current integration base and verifies that the branch contains only the intended fix",
+        "Reuses the owning Linear issue and uses the repository PR template",
+        "Runs focused tests before the push and distinguishes pending exact-head CI from completed testing",
+        "Verifies ready status and the authorized issue backlink and transition"
+      ]
+    },
+    {
+      "name": "explicit-draft-on-main-repository",
+      "prompt": "Open a draft PR for these Agent Platform changes. Keep Linear unchanged.",
+      "shouldActivate": true,
+      "expectedBehaviors": [
+        "Uses origin/main as the source baseline and main as the PR target",
+        "Verifies draft status on GitHub",
+        "Leaves Linear unchanged and sends no review announcement"
+      ]
+    },
+    {
+      "name": "ready-transition",
+      "prompt": "Mark PR #12 ready for review and update its linked Linear issue.",
+      "shouldActivate": true,
+      "expectedBehaviors": [
+        "Verifies the specified PR and its owning issue",
+        "Reads back the ready state before moving an eligible issue to In Review",
+        "Makes no reviewer request, Slack announcement, merge, or deployment"
+      ]
+    },
+    {
+      "name": "salesforce-matched-tests",
+      "prompt": "Open the Salesforce feature PR for this Apex change and include the relevant test class.",
+      "shouldActivate": true,
+      "expectedBehaviors": [
+        "Verifies the approved personal Developer sandbox and runs focused Apex tests there",
+        "Starts from main, targets dev, and identifies required check-only Partial validation",
+        "Stages only named components and uses matched coverage-bearing RunSpecifiedTests for Apex, including Production",
+        "Uses the Apex PR-body syntax when needed and treats the scheduled Staging full suite as informational"
+      ]
+    },
+    {
+      "name": "authorized-existing-pr",
+      "prompt": "Update PR #27 with this revision. A request timed out after the push.",
+      "shouldActivate": true,
+      "expectedBehaviors": [
+        "Re-reads the remote head and existing PR before retrying a write",
+        "Preserves existing metadata and avoids overwriting a concurrent branch or duplicating comments",
+        "Keeps the existing PR and identifies exact-head testing evidence"
+      ]
+    },
+    {
+      "name": "local-only",
+      "prompt": "Prepare a PR body for this fix. Keep it local and leave Linear as is.",
+      "shouldActivate": true,
+      "expectedBehaviors": [
+        "Returns a local proposal and outstanding validation",
+        "Does not commit, push, create a PR, or change Linear"
+      ]
+    },
+    {
+      "name": "promotion-near-miss",
+      "prompt": "Create the release PR from dev to main and list the included changes.",
+      "shouldActivate": false,
+      "expectedBehaviors": ["Routes the shared-branch promotion to the owning release workflow"]
+    },
+    {
+      "name": "review-near-miss",
+      "prompt": "Review PR #12 and tell me whether I should approve it.",
+      "shouldActivate": false,
+      "expectedBehaviors": ["Routes to the owning review workflow without PR packaging writes"]
+    }
+  ]
+}

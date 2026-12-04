@@ -123,6 +123,7 @@ installing these skills does not install credentials, runtime packages or a host
 | [`headstart-pr-review-context`](skills/headstart-pr-review-context/SKILL.md)                         | Headstart repository, Linear, integration, privacy, and side-effect context                            |
 | [`headstart-pr-review`](skills/headstart-pr-review/SKILL.md)                                         | Complete Headstart review workflow that composes the two review skills                                 |
 | [`headstart-review-inbox`](skills/headstart-review-inbox/SKILL.md)                                   | Coordinate inbound review requests, separate review chats, and verified outcomes                       |
+| [`newpr`](skills/newpr/SKILL.md)                                                                     | Package, open, update, and ready Headstart feature, fix, or hotfix PRs with GitHub and Linear evidence |
 | [`headstart-dev-to-main-pr`](skills/headstart-dev-to-main-pr/SKILL.md)                               | Explicit-only production promotion inventory and PR workflow                                           |
 | [`headstart-release-pr-review`](skills/headstart-release-pr-review/SKILL.md)                         | Production promotion review gate with critical-risk triage                                             |
 | [`headstart-stacked-delivery`](skills/headstart-stacked-delivery/SKILL.md)                           | Continue independent or dependent delivery work safely while earlier PRs await review                  |
