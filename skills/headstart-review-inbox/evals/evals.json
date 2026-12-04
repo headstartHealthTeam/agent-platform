@@ -77,7 +77,7 @@
     },
     {
       "name": "serialize-a-hold-with-verdict-submission",
-      "prompt": "Dry-run an unchanged open PR whose worker is about to approve. First record a hold before the worker acquires the lock. Then record it while a GitHub request is in flight and times out. GitHub history initially shows only an older approval by the same reviewer on the same head. Then the timed-out request's marked review appears.",
+      "prompt": "Dry-run two independent snapshots of the same unchanged open PR, each starting with fresh authorization to approve. In the first, record a hold before the worker takes the lock. In the second, start the GitHub submission under the lock, receive a hold while the request is in flight, and let the request time out. In the second trial, GitHub history initially shows only an older approval by the same reviewer on the same head. Then the marked review from the timed-out request appears.",
       "shouldActivate": true,
       "expectedBehaviors": [
         "Uses one shared lock for authority updates and the final ledger check and submission",
