@@ -61,6 +61,7 @@ import { publicBrowserDecision } from './public-browser-policy.js';
 import { publicResearchLaunch } from './public-research.js';
 import { publicResearchSettings } from './research-launch.js';
 import type { SessionExecutor } from './session-executor.js';
+import { visitSessionHistory } from './session-history.js';
 import { SessionLaunchPort, launchSettings as configuredLaunchSettings } from './session-launch.js';
 
 export type {
@@ -356,6 +357,35 @@ export class OperatorRuntimePort {
     } finally {
       this.pending.delete(binding.sessionId);
     }
+  }
+  /** A lost acknowledgement can be confirmed from saved root input without sending another turn. */
+  async hasGuidanceReceipt(binding: OperatorBinding, command: OperatorCommand): Promise<boolean> {
+    this.requireOpen();
+    if (binding.target !== fingerprint(this.target)) throw new Error(wrongTarget);
+    if (command.kind !== 'guidance' || !command.text.includes(command.id))
+      throw new Error('Expected guidance with its unique assignment ID');
+    const message = z.object({
+      type: z.literal('message'),
+      role: z.literal('user'),
+      status: z.literal('completed'),
+      turn_id: z.string(),
+      content: z.tuple([
+        z.object({ type: z.literal('input_text'), text: z.literal(command.text) }),
+      ]),
+    });
+    return operatorReadBudget(this.platform, async (reader) => {
+      const { roots } = await this.turns.read(reader, binding);
+      const rootIds = new Set(roots.map((turn) => turn.id));
+      let found = false;
+      await visitSessionHistory(reader, binding.sessionId, 'sessions.items', (data) => {
+        found ||= data.some((raw) => {
+          const parsed = message.safeParse(raw);
+          return parsed.success && rootIds.has(parsed.data.turn_id);
+        });
+      });
+      this.requireOpen();
+      return found;
+    });
   }
   async history(
     binding: OperatorBinding,
