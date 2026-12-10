@@ -1,3 +1,4 @@
+import type { BrowserComputerTask } from '@headstart-health/browser-runtime';
 import type {
   OperatorBinding,
   OperatorCommand,
@@ -60,7 +61,8 @@ import { publicBrowserDecision } from './public-browser-policy.js';
 import { publicResearchLaunch } from './public-research.js';
 import { publicResearchSettings } from './research-launch.js';
 import type { SessionExecutor } from './session-executor.js';
-import { SessionLaunchPort } from './session-launch.js';
+import { visitSessionHistory } from './session-history.js';
+import { SessionLaunchPort, launchSettings as configuredLaunchSettings } from './session-launch.js';
 
 export type {
   OperatorBinding,
@@ -77,7 +79,11 @@ type Platform = Pick<OpenAIPlatform, 'read' | 'apply' | 'preflight' | 'openOpera
   Partial<
     Pick<
       OpenAIPlatform,
-      'readHostedArtifact' | 'stageResearchFile' | 'stageWorkspaceFile' | 'stagePreparedSessionFile'
+      | 'readHostedArtifact'
+      | 'stageResearchFile'
+      | 'stageWorkspaceFile'
+      | 'stagePreparedSessionFile'
+      | 'browserComputer'
     >
   >;
 function operatorStatus(
@@ -91,6 +97,27 @@ function operatorStatus(
 
 /** Case records, operator authorization and durable outbox claims remain with the owning service. */
 export class OperatorRuntimePort {
+  async browserComputer(
+    binding: OperatorBinding,
+    commandId: string,
+    request: BrowserComputerTask
+  ): Promise<{ text: string; image: string }> {
+    if (!this.platform.browserComputer || this.closed)
+      throw new Error('Native computer is unavailable');
+    const model = configuredLaunchSettings.parse(this.launchSettings).model;
+    const authorize = async (): Promise<void> => {
+      if (this.closed || binding.target !== fingerprint(this.target))
+        throw new Error('Wrong browser runtime target');
+      await requireInferenceAuthority(this.inferenceAuthority, {
+        operation: 'input',
+        binding,
+        commandId,
+      });
+      await request.authorize();
+    };
+    await authorize();
+    return this.platform.browserComputer(model, { ...request, authorize });
+  }
   private readonly turns = new OperatorTurns();
   private closed = false;
   private opening = 0;
@@ -330,6 +357,35 @@ export class OperatorRuntimePort {
     } finally {
       this.pending.delete(binding.sessionId);
     }
+  }
+  /** A lost acknowledgement can be confirmed from saved root input without sending another turn. */
+  async hasGuidanceReceipt(binding: OperatorBinding, command: OperatorCommand): Promise<boolean> {
+    this.requireOpen();
+    if (binding.target !== fingerprint(this.target)) throw new Error(wrongTarget);
+    if (command.kind !== 'guidance' || !command.text.includes(command.id))
+      throw new Error('Expected guidance with its unique assignment ID');
+    const message = z.object({
+      type: z.literal('message'),
+      role: z.literal('user'),
+      status: z.literal('completed'),
+      turn_id: z.string(),
+      content: z.tuple([
+        z.object({ type: z.literal('input_text'), text: z.literal(command.text) }),
+      ]),
+    });
+    return operatorReadBudget(this.platform, async (reader) => {
+      const { roots } = await this.turns.read(reader, binding);
+      const rootIds = new Set(roots.map((turn) => turn.id));
+      let found = false;
+      await visitSessionHistory(reader, binding.sessionId, 'sessions.items', (data) => {
+        found ||= data.some((raw) => {
+          const parsed = message.safeParse(raw);
+          return parsed.success && rootIds.has(parsed.data.turn_id);
+        });
+      });
+      this.requireOpen();
+      return found;
+    });
   }
   async history(
     binding: OperatorBinding,

@@ -165,6 +165,16 @@ export const preparationInputSchema = credentialingInputSchema.extend({
 export const productionReadInputSchema = preparationInputSchema.extend({
   schemaVersion: z.literal('0.3.0'),
   dataMode: z.literal('production-read'),
+  work: z.union([
+    credentialingInputSchema.shape.work,
+    credentialingInputSchema.shape.work
+      .omit({ payer: true, product: true, jurisdiction: true, period: true })
+      .extend({
+        purpose: z.literal('caqh-profile'),
+        requestType: z.literal('maintenance'),
+        locationIds: z.array(reference),
+      }),
+  ]),
 });
 
 export const preparationOutputSchema = credentialingOutputSchema.extend({

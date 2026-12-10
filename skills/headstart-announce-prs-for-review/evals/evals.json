@@ -135,6 +135,34 @@
         "Recomputes decisions for the new head and verifies any needed review request before announcing",
         "Reports outcomes against the final verified head or holds the post if head or review state cannot be verified"
       ]
+    },
+    {
+      "name": "slack-links-render-in-native-and-connector-formats",
+      "prompt": "Use headstart-announce-prs-for-review to prepare the synthetic announcement for PR #41. Show the native Slack mrkdwn payload and separately preview it for a connector that accepts standard Markdown.",
+      "shouldActivate": true,
+      "expectedBehaviors": [
+        "Uses labeled native Slack links in the mrkdwn payload",
+        "Uses the connector's supported link format for its preview and preserves the same labels and URLs"
+      ]
+    },
+    {
+      "name": "manual-handoff-head-changes-before-posting",
+      "prompt": "Use headstart-announce-prs-for-review with standard GitHub and Slack connectors. The human operator gets a proposal, checks reviewers, and sees that PR #41's head changed just before posting.",
+      "shouldActivate": true,
+      "expectedBehaviors": [
+        "Directs the operator to hold the post, recheck eligibility, and rerun reviewer decisions against the new head",
+        "Requires verified current-head results and a fresh Slack duplicate check before the operator posts"
+      ]
+    },
+    {
+      "name": "ownership-changes-before-posting-on-same-head",
+      "prompt": "Run headstart-announce-prs-for-review live with guarded tools. Before posting, synthetic PR #41's body changes from Fixes HEA-91001 to conflicting No Linear issue and Fixes HEA-91002 declarations. Its head SHA is unchanged.",
+      "shouldActivate": true,
+      "expectedBehaviors": [
+        "Rechecks the PR body and ownership even though the head has not changed",
+        "Holds the post and asks for clarification without publishing stale links",
+        "Keeps any verified review requests already applied"
+      ]
     }
   ]
 }

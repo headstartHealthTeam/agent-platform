@@ -120,14 +120,16 @@ When the required protections are available:
 
 1. Apply only the still-needed review requests. Verify each result in GitHub. If any request
    fails or remains ambiguous, keep successful requests in place and hold the Slack post.
-2. Recheck PR eligibility and compare each head against the head used for its verified reviewer
-   decisions. If any head has changed, hold the Slack post. Refresh the affected preflight and
-   announcement facts, then rerun the reviewer decisions and step 1 for each affected PR against
-   its current head. Repeat the freshness check before posting. If current-head reviewer outcomes
-   cannot be verified or the heads keep changing, report the blocker and hold the post. Report
-   reviewer outcomes against the final verified heads. Refresh Slack duplicate evidence immediately
-   before posting. Reuse a verified exact announcement, or send one top-level announcement under
-   the verified identity without a thread target. Read it back and capture its permalink.
+2. Immediately before posting, recheck each PR's eligibility, head, and material announcement
+   facts. Include its title, body, Linear ownership, and review dependencies. Refresh affected
+   preflight and re-render the announcement if any of those facts changed, even on an unchanged
+   head. Hold the post if eligibility or ownership cannot be established. If a head changed,
+   rerun the reviewer decisions and step 1 for that PR on its current head. Repeat the final
+   check after a refresh. Hold the post and report the blocker if the facts keep changing or
+   the current-head reviewer outcomes cannot be verified. Report those outcomes against the
+   final verified heads. Refresh Slack duplicate evidence immediately before posting. Reuse a
+   verified exact announcement, or send one top-level announcement under the verified identity
+   without a thread target. Read it back and capture its permalink.
 3. If a response is lost, verify the owning system before recovery. On Slack rate limits, honor
    its retry guidance and repeat preflight before retrying. If the post fails after review
    requests succeeded, report the partial result and keep the requests. If a write cannot be
