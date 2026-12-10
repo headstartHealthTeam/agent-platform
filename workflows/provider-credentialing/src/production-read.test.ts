@@ -49,6 +49,37 @@ describe('read-only production preparation contract', () => {
     });
   });
 
+  it('binds a CAQH update to the provider and practice without an invented payer or enrollment cycle', () => {
+    const snapshot = input();
+    const work = {
+      id: snapshot.work.id,
+      providerId: snapshot.work.providerId,
+      practiceId: snapshot.work.practiceId,
+      purpose: 'caqh-profile',
+      requestType: 'maintenance',
+      locationIds: [],
+      existingAffiliationIds: [],
+    };
+    expect(productionReadInputSchema.parse({ ...snapshot, work }).work).toEqual(work);
+    // A scoped source location is retained when present in the immutable work identity.
+    const scoped = { ...snapshot, work: { ...work, locationIds: snapshot.work.locationIds } };
+    expect(
+      validateReviewArtifacts({
+        inputJson: JSON.stringify(scoped),
+        proposalJson: JSON.stringify(proposal()),
+      })
+    ).toMatchObject({ dataMode: 'production-read', readiness: 'prepared-for-review' });
+    for (const invalid of [
+      { ...work, purpose: undefined },
+      { ...work, payer: 'Unrelated payer' },
+      { ...work, requestType: 'initial-enrollment' },
+    ]) {
+      expect(productionReadInputSchema.safeParse({ ...snapshot, work: invalid }).success).toBe(
+        false
+      );
+    }
+  });
+
   it('cannot be read through synthetic tools or relabeled as a legacy input', () => {
     expect(() => createSyntheticTools(input())).toThrow();
     expect(
