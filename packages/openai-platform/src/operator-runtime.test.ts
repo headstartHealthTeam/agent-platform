@@ -121,6 +121,35 @@ function fixture(
 afterEach(() => vi.useRealTimers());
 
 describe('operator runtime adapter', () => {
+  it('confirms only the exact completed root user message and never resends during readback', async () => {
+    const command: OperatorCommand = {
+      ...reply,
+      kind: 'guidance',
+      questionId: null,
+      callFingerprint: null,
+      text: 'Fictional draft assignment ' + reply.id,
+    };
+    const entry = {
+      id: 'item_a',
+      turn_id: 'turn_a',
+      type: 'message',
+      role: 'user',
+      status: 'completed',
+      content: [{ type: 'input_text', text: command.text }],
+    };
+    for (const [item, expected] of [
+      [entry, true],
+      [{ ...entry, turn_id: 'other' }, false],
+      [{ ...entry, role: 'assistant' }, false],
+      [{ ...entry, status: 'in_progress' }, false],
+      [{ ...entry, content: [{ type: 'input_text', text: command.text + ' changed' }] }, false],
+    ] as const) {
+      const f = fixture({ history: { data: [item], has_more: false } });
+      expect(await f.port.hasGuidanceReceipt(binding, command)).toBe(expected);
+      expect(f.platform.apply).not.toHaveBeenCalled();
+      f.port.close();
+    }
+  });
   it('reauthorizes ordinary input at dispatch and preserves Stop after revocation', async () => {
     const authorize = vi.fn<AgentInferenceAuthorizer['authorize']>().mockResolvedValue(true);
     const f = fixture({ authority: { authorize } });
