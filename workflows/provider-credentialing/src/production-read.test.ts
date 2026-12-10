@@ -80,6 +80,57 @@ describe('read-only production preparation contract', () => {
     }
   });
 
+  it('keeps discovered CAQH addresses distinct on a provider-only case with no selected locations', () => {
+    // Each source location retains its distinct evidence, fact and requirement record IDs.
+    const original = input();
+    const profile: ProductionReadInput = {
+      ...original,
+      work: {
+        id: original.work.id,
+        providerId: original.work.providerId,
+        practiceId: original.work.practiceId,
+        purpose: 'caqh-profile',
+        requestType: 'maintenance',
+        locationIds: [],
+        existingAffiliationIds: [],
+      },
+    };
+    const scoped = productionReadInputSchema.parse(
+      JSON.parse(
+        JSON.stringify(profile, (key, value: unknown) => (key === 'locationIds' ? [] : value))
+      )
+    );
+    const address = scoped.records.find((record) => record.id === 'service-a');
+    if (!address) throw new Error('Missing fictional practice address');
+    address.addressRole = null;
+    address.sourceAddressType = 'Survey-confirmed practice location';
+    expect(
+      validateReviewArtifacts({
+        inputJson: JSON.stringify(scoped),
+        proposalJson: JSON.stringify(proposal()),
+      })
+    ).toMatchObject({
+      work: { purpose: 'caqh-profile', locationIds: [] },
+      readiness: 'prepared-for-review',
+    });
+    expect(validateProposal({ ...scoped, work: original.work }, proposal())).toContain(
+      'Answer requires an established payer address role: answer-service-a-street'
+    );
+    const output = proposal();
+    const street = output.answers.find(
+      (answer) => answer.requirementId === 'answer-service-a-street'
+    );
+    if (!street) throw new Error('Missing fictional practice street');
+    street.factIds = ['pay-to-street'];
+    expect(validateProposal(scoped, output)).toContain(
+      'Answer uses another record or subject: answer-service-a-street'
+    );
+    address.locationIds.push('unreleased-location');
+    expect(validateProposal(scoped, proposal())).toContain(
+      'Invalid repeating record scope: service-a'
+    );
+  });
+
   it('cannot be read through synthetic tools or relabeled as a legacy input', () => {
     expect(() => createSyntheticTools(input())).toThrow();
     expect(

@@ -112,7 +112,8 @@ const validateAnswerAddressRole = (
   requirement: PreparationSnapshot['requirements'][number]
 ): string[] => {
   const record = input.records.find((item) => item.id === requirement.scope.recordId);
-  return record?.kind === 'address' && record.addressRole === null
+  const payerWork = !('purpose' in input.work);
+  return payerWork && record?.kind === 'address' && record.addressRole === null
     ? [`Answer requires an established payer address role: ${requirement.id}`]
     : [];
 };
