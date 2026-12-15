@@ -185,6 +185,9 @@ class PuppeteerConnection implements BrowserConnection {
   private readonly tabs = new Map<string, Page>();
   private readonly navigated = new WeakSet<Page>();
   private selectedPage: Page;
+  private pendingOrigin: string | undefined;
+  private committedOrigin: string | undefined;
+  private interactionOrigin: string | undefined;
   private observedPage?: Page;
   private readonly guarded = new WeakSet<Page>();
   constructor(
@@ -197,6 +200,8 @@ class PuppeteerConnection implements BrowserConnection {
     private readonly nativePortal = false
   ) {
     this.selectedPage = page;
+    this.committedOrigin = config.interactionOrigin;
+    this.interactionOrigin = config.interactionOrigin;
     this.registerTab(page);
     const observed = observedBrowser(browser, page);
     this.observed = new ObservedControls(observed.browser, observed.page);
@@ -252,7 +257,7 @@ class PuppeteerConnection implements BrowserConnection {
       await screenPortalPage(page);
       this.registerTab(page);
     }
-    requireReviewedOrigin(new URL(current.url()), this.config.interactionOrigin);
+    requireReviewedOrigin(new URL(current.url()), this.interactionOrigin);
     if (observing && !pages.includes(this.selectedPage)) this.selectedPage = current;
     let inputAttempted = false;
     const assertSelected = (sendingInput = false): void => {
@@ -264,12 +269,7 @@ class PuppeteerConnection implements BrowserConnection {
     if (!observing) assertSelected();
     return {
       page: current,
-      driver: new NativeBrowserComputer(
-        current,
-        'portal',
-        this.config.interactionOrigin,
-        assertSelected
-      ),
+      driver: new NativeBrowserComputer(current, 'portal', this.interactionOrigin, assertSelected),
     };
   }
 
@@ -495,14 +495,43 @@ class PuppeteerConnection implements BrowserConnection {
   }
 
   private reviewedTab(page: Page): boolean {
-    return (
-      !this.config.interactionOrigin || new URL(page.url()).origin === this.config.interactionOrigin
-    );
+    return !this.interactionOrigin || new URL(page.url()).origin === this.interactionOrigin;
   }
 
-  async inspectHandoff(): Promise<BrowserInspection> {
-    if (!this.nativePortal || !this.config.interactionOrigin) return this.inspect();
+  private async selectHandoffOrigin(pages: Page[], confirmedOrigin?: string): Promise<void> {
+    // A private sign-in may land on a different application host. A redirect alone never
+    // grants authority. Only offer the public origin after the viewer has been revoked.
+    const page = pages.length === 1 ? pages[0] : undefined;
+    if (confirmedOrigin === undefined && (!page || this.reviewedTab(page))) return;
+    if (!page) throw new BrowserSessionError('human_control', handoffObservation);
+    const url = new URL(page.url());
+    if (
+      url.protocol !== 'https:' ||
+      url.port ||
+      url.username ||
+      url.password ||
+      !(await publicOriginAllowed(url.origin))
+    )
+      throw new BrowserSessionError('human_control', handoffObservation);
+    await this.requireNonPrivatePage(false);
+    if (new URL(page.url()).origin !== url.origin || page.isClosed())
+      throw new BrowserSessionError('human_control', handoffObservation);
+    if (confirmedOrigin !== url.origin) {
+      this.pendingOrigin = url.origin;
+      throw new BrowserSessionError('human_control', handoffObservation, url.origin);
+    }
+    this.selectedPage = page;
+    this.interactionOrigin = confirmedOrigin;
+  }
+
+  async inspectHandoff(confirmedOrigin?: string): Promise<BrowserInspection> {
+    const pending = this.pendingOrigin;
+    this.pendingOrigin = undefined;
+    if (confirmedOrigin !== undefined && confirmedOrigin !== pending)
+      throw new BrowserSessionError('human_control', handoffObservation);
+    if (!this.nativePortal || !this.interactionOrigin) return this.inspect();
     const pages = (await this.browser.pages()).filter(openTab);
+    await this.selectHandoffOrigin(pages, confirmedOrigin);
     // The operator can switch back to the reviewed portal without closing the sign-in popup.
     if (
       pages.some((page) => !this.reviewedTab(page)) &&
@@ -513,7 +542,7 @@ class PuppeteerConnection implements BrowserConnection {
       if (focused.length === 1 && focused[0]) this.selectedPage = focused[0];
       else {
         // With mixed destinations, do not bring an approved background tab forward on a guess.
-        requireReviewedOrigin(new URL(this.selectedPage.url()), this.config.interactionOrigin);
+        requireReviewedOrigin(new URL(this.selectedPage.url()), this.interactionOrigin);
         throw new BrowserSessionError('read_failed', tabSelectionPhase);
       }
     }
@@ -527,13 +556,15 @@ class PuppeteerConnection implements BrowserConnection {
     return focus.value;
   }
 
+  finishHandoff(success: boolean): void {
+    if (success) this.committedOrigin = this.interactionOrigin;
+    else this.interactionOrigin = this.committedOrigin;
+  }
+
   async verifyHandoff(): Promise<void> {
     await this.requireNonPrivatePage(false);
-    if (this.config.interactionOrigin)
-      requireReviewedOrigin(
-        new URL((await this.viewerPage()).url()),
-        this.config.interactionOrigin
-      );
+    if (this.interactionOrigin)
+      requireReviewedOrigin(new URL((await this.viewerPage()).url()), this.interactionOrigin);
   }
 
   private async requireNonPrivatePage(allowDialogs = true, inspected?: Page): Promise<boolean> {
@@ -605,8 +636,8 @@ class PuppeteerConnection implements BrowserConnection {
     const cdp = await page.createCDPSession();
     try {
       // Before asking Browserless for a watch link, recheck the exact target after CDP attachment.
-      if (!interactable && this.config.interactionOrigin)
-        requireReviewedOrigin(new URL(page.url()), this.config.interactionOrigin);
+      if (!interactable && this.interactionOrigin)
+        requireReviewedOrigin(new URL(page.url()), this.interactionOrigin);
       const result = liveResponse.parse(
         await cdp.send('Browserless.liveURL', {
           timeout: timeoutMs,

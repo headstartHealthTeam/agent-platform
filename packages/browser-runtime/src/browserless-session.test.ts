@@ -174,6 +174,74 @@ describe('documented Browserless CDP control', () => {
     expect(io.page.screenshot).toHaveBeenCalledTimes(screenshotsBeforeRedirect);
     await session.stop();
   });
+  it('requires confirmation of a public redirect and never shares the private path or authorizes a later redirect', async () => {
+    const session = await createBrowserlessPortalSession(
+      { ...config, interactionOrigin: 'https://payer.example' },
+      'https://payer.example/login',
+      Date.now() + 90_000
+    );
+    let generation = 0;
+    async function share(origin?: string): Promise<void> {
+      const liveURLId = 'private-' + String(++generation);
+      io.cdp.send.mockResolvedValueOnce({
+        error: null,
+        liveURL: viewer.replace('synthetic', liveURLId),
+        liveURLId,
+        timeout: 10_000,
+      });
+      await session.startHumanControl();
+      io.cdp.send.mockResolvedValueOnce({ error: null, liveURLId });
+      await session.resumeAutomation(origin);
+    }
+    try {
+      const portal = 'https://apply.example';
+      io.page.url.mockReturnValue(portal + '/account?session=synthetic');
+      await expect(share(portal)).rejects.toMatchObject({
+        code: 'human_control',
+        redirectOrigin: undefined,
+      });
+      await expect(share()).rejects.toMatchObject({
+        code: 'human_control',
+        redirectOrigin: portal,
+      });
+      expect(io.page.screenshot).not.toHaveBeenCalled();
+      io.page.url.mockReturnValue('https://changed.example/home');
+      await expect(share(portal)).rejects.toMatchObject({
+        code: 'human_control',
+        redirectOrigin: 'https://changed.example',
+      });
+      io.page.url.mockReturnValue(portal + '/draft');
+      await expect(share('https://changed.example')).rejects.toMatchObject({
+        code: 'human_control',
+        redirectOrigin: portal,
+      });
+      await share(portal);
+      await expect(session.inspectComputer()).resolves.toHaveProperty('image');
+      io.page.url.mockReturnValue('https://payer.example/private');
+      await expect(session.inspectComputer()).rejects.toMatchObject({ code: 'read_failed' });
+    } finally {
+      await session.stop();
+    }
+  });
+  it('withholds redirect suggestions for private destinations', async () => {
+    const session = await createBrowserlessPortalSession(
+      { ...config, interactionOrigin: 'https://payer.example' },
+      'https://payer.example/login',
+      Date.now() + 90_000
+    );
+    try {
+      await session.startHumanControl();
+      io.page.url.mockReturnValue('https://localhost/private');
+      io.cdp.send.mockResolvedValueOnce({ error: null, liveURLId: 'synthetic' });
+      await expect(session.resumeAutomation()).rejects.toMatchObject({
+        code: 'human_control',
+        redirectOrigin: undefined,
+      });
+      expect(io.page.screenshot).not.toHaveBeenCalled();
+    } finally {
+      await session.stop();
+    }
+  });
   it('keeps a selected sign-in popup without credential fields private until the operator returns to the reviewed portal', async () => {
     const receipts: boolean[] = [];
     const revoked: string[] = [];

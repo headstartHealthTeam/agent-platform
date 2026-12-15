@@ -17,6 +17,15 @@ bounded browser task to `openai-platform`'s Responses computer loop. It uses the
 model and the existing application browser; it does not create a second hosted desktop or move
 case ownership into the model.
 
+## Operator-confirmed portal redirects
+
+A shared session keeps one reviewed interaction origin. If a private login lands on a different
+public HTTPS site, the first handoff with one open tab can return its origin alone. The browser
+stays private. Only the owning application can pass the operator-confirmed origin on the next
+handoff. A changed site, an ambiguous tab, or an unfinished login cannot inherit approval. The
+new origin replaces the previous site only when viewer handoff succeeds. This does not grant
+general cross-site input or authorize any draft or submission.
+
 ## Documented viewer boundary
 
 `BrowserlessViewerClient` follows the provider's
