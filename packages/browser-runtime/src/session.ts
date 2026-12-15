@@ -85,8 +85,9 @@ export interface BrowserConnection {
     beforeInput?: () => Promise<void>
   ) => Promise<void>;
   hasPendingDialog?: () => Promise<boolean>;
-  inspectHandoff?: () => Promise<BrowserInspection>;
+  inspectHandoff?: (confirmedOrigin?: string) => Promise<BrowserInspection>;
   verifyHandoff?: () => Promise<void>;
+  finishHandoff?: (success: boolean) => void;
   inspect: () => Promise<BrowserInspection>;
   act: (action: Exclude<BrowserAction, { kind: 'inspect' }>) => Promise<void>;
   watch: (timeoutMs: number) => Promise<{ liveURL: string; liveURLId: string; timeout: number }>;
@@ -115,7 +116,9 @@ type BrowserSessionPhase =
 export class BrowserSessionError extends Error {
   constructor(
     public readonly code: BrowserSessionFailure,
-    public readonly phase?: BrowserSessionPhase
+    public readonly phase?: BrowserSessionPhase,
+    /** Public origin only. Never expose the signed-in path, query or fragment. */
+    public readonly redirectOrigin?: string
   ) {
     super(`Browser session: ${code}`);
     this.name = 'BrowserSessionError';
@@ -356,7 +359,7 @@ export class OwnedBrowserSession {
   }
 
   /** No page read occurs until the provider acknowledges revoking interactive access. */
-  async resumeAutomation(): Promise<BrowserWatchReceipt> {
+  async resumeAutomation(confirmedOrigin?: string): Promise<BrowserWatchReceipt> {
     const observationPhase = 'handoff-observation';
     this.requireActive();
     if (this.#busy) throw new BrowserSessionError('busy');
@@ -376,13 +379,17 @@ export class OwnedBrowserSession {
         // Revocation alone does not mean login finished. Keep all shared capabilities withheld
         // until a fresh observation succeeds, including authentication checks in every frame.
         phase = observationPhase;
-        const observation = await (this.connection.inspectHandoff?.() ?? this.connection.inspect());
+        if (confirmedOrigin !== undefined && !this.connection.inspectHandoff)
+          throw new BrowserSessionError('human_control', phase);
+        const observation = await (this.connection.inspectHandoff?.(confirmedOrigin) ??
+          this.connection.inspect());
         if (observation.pauseBatch) throw new BrowserSessionError('human_control', phase);
         await this.connection.verifyHandoff?.();
         const started = Date.now();
         this.requireActive();
         phase = 'handoff-viewer';
         const receipt = await this.connection.watch(this.notAfter - started);
+        this.connection.finishHandoff?.(true);
         this.#humanControl = false;
         this.#watchViewer = {
           liveURL: receipt.liveURL,
@@ -391,6 +398,7 @@ export class OwnedBrowserSession {
         };
         return this.#watchViewer;
       } catch (error) {
+        this.connection.finishHandoff?.(false);
         // Revocation succeeded and no shared link was requested. Explicit private-page evidence
         // allows the operator to obtain a fresh private viewer without repeating revocation.
         if (
