@@ -103,6 +103,29 @@ this gate when it reads like a risk-managed summary rather than a thoughtful per
 reader. Clinical and coverage claims still pass through the evidence gate; confident voice does
 not establish their truth.
 
+## Family Editorial Premise
+
+Independently infer the decision the draft actually prepares a parent to make from the opening,
+the sections that get the most attention and the closing action. Compare it with the opportunity
+snapshot and audience evidence, even when the writer followed the brief exactly. Record the
+comparison with passage evidence in the verification report.
+
+- **Proportion.** Does the article answer the concern early and give enough space to the practical
+  explanation? For a family weighing a recommendation, check for both a warning-led detour and
+  reassurance that dismisses credible harms or autistic perspectives. A specific urgent problem
+  can warrant leading with action. Judge relevance and consequences without counting warnings.
+- **Participation.** Follow a decision from initial discussion through teaching or review where
+  applicable. Who influences the choice, who can change the support, and how is success judged?
+  Flag a passage that claims partnership but later grades the parent or treats task completion
+  alone as success. Preserve actual clinical responsibilities.
+- **Evidence.** Check whether the article confuses historical practices, reported experiences,
+  professional expectations or actual provider behavior. Flag unsupported conclusions in either
+  direction, including an implied guarantee that present care is safe.
+
+Use `repair` for a misframed article recoverable from the packet. Address the structure before
+polishing sentences. Use `blocked` if correction requires new evidence or a decision about the
+approved purpose. Check the repaired explanation again for comprehension within the same budget.
+
 ## Family Comprehension Check
 
 For family content, evaluate the exact article as an adult reader with no prior clinical or

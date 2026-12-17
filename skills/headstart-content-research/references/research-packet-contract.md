@@ -115,6 +115,20 @@ Provide:
 - accessibility considerations; and
 - success measures supplied by the approved opportunity.
 
+For family topics, test what the question means in context before choosing the outline. Where
+interpretations compete, use the approved opportunity, audience evidence and relevant reviewed
+guidance to explain the choice in the existing brief. Separate the search phrase from the
+writer's interpretation. State what brought the reader here, what they need to decide and how
+the proposed answer helps. Keep uncertain assumptions visible. A straightforward definition can
+stand on its own.
+
+For example, a parent weighing a recommendation against conflicting accounts needs to understand
+why support might be offered, where concerns come from and how to judge fit. A family reporting a
+specific safety problem needs prompt, verified guidance. A shared keyword does not justify merging
+these into one outline. Prioritize what affects this reader's decision, explain what belongs in
+brief context or elsewhere and keep material risks visible. If choosing between interpretations
+would change the approved purpose, return `needs_strategy_reconciliation` before drafting.
+
 The outline is a reasoned brief, not a rigid competitor-derived template. Do not mark every
 adjacent search question or research note as required coverage. Identify real alternate paths and
 where they matter without requiring a parallel checklist or an unexplained extra step. Record
@@ -128,6 +142,19 @@ interpretations in the existing claim ledger. Preserve disagreement between rese
 professional guidance for qualified review. Do not turn either into a universal dose, deadline,
 coverage promise, or permanent writing rule. A concrete answer may remain qualitative when the
 evidence does not support a number.
+
+For consequential claims, check the source passage against the proposed wording. In the ledger,
+distinguish what individuals report, what a study measured, what happened historically, what a
+standard requires and what a particular practice demonstrably does. Preserve different autistic
+perspectives without inferring frequency. Check population, intervention, comparison, outcomes,
+date and limitations as applicable. Pooled results without subgroup data cannot establish
+a rate for one approach. Document evidence for specific changes in practice before describing
+how care evolved. Recheck even reviewer-supplied claims of superiority or professional consensus.
+
+When explaining care, seek evidence for what the child communicates or already does, how adults
+or surroundings may change, and how the team learns whether the result is useful outside a
+session. Separate the broader uses of an approach, an individual assessment, service access and
+plan eligibility when those questions overlap. Record only the distinctions the reader needs.
 
 Choose examples and the closing action for the reader's decision and approved conversion role.
 Do not repeat a completed preparation task as the conclusion or force a care-search pitch into an

@@ -118,7 +118,9 @@ Record:
 - capabilities that were unavailable, including route validation, asset generation or inspection,
   reviewer-artifact export, rendered preview, or implementation-level link validation.
 
-For family content, include passage-level novice-reader comprehension findings: what the reader can
+For family content, record how the opening, emphasis and closing serve the intended reader
+decision using the [editorial premise check](quality-rubric.md#family-editorial-premise).
+Include passage-level novice-reader comprehension findings: what the reader can
 understand or do, missing assumed knowledge, and the consequence of any defect. Record readability
 measurement as diagnostic evidence with tool/version and text scope, or `not_checked`; do not
 invent a grade or use it as the sole voice/usefulness gate.

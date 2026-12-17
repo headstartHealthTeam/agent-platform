@@ -34,6 +34,14 @@ incorporation. Do not request the same review again by default. Identify any mat
 unresolved conflict that needs a new decision. Article approval does not itself create an
 application approval record or grant publishing authority.
 
+If a reviewer supplies a replacement draft and separate writing guidance, establish which version
+they intend as the editorial baseline. Read it in full, including its own later suggestions.
+Trace earlier feedback to that version and retain still-applicable constraints without merging
+superseded alternatives into it. When a suggestion edits an earlier insertion, exclude text
+also marked for deletion from the proposed view. Check ambiguous overlaps against the native
+review surface before proceeding. A preferred example or a message that review is complete
+does not by itself establish approval of an exact revision.
+
 ## Feedback Classification
 
 Classify every item before editing:
@@ -85,9 +93,15 @@ canonical repository change; they are never edited as a second source of truth.
    `headstart-content-research` for a bounded update and create a new packet version before editing.
 6. For strategy changes, stop and request an updated approved opportunity unless the authorized
    reviewer has supplied that decision through the owning workflow.
-7. Apply only affected changes. Do not rewrite untouched sections to make them sound more uniform.
+7. Read the entire draft for the issue behind each correction. If the feedback changes the premise,
+   reconcile the outline and emphasis before editing individual sentences. Recheck the transitions
+   and concrete meaning after structural repair, including what the body explains without headings.
+   Respect the authorized scope. Flag wider issues outside a limited edit and preserve unaffected
+   prose, links and human decisions.
    Revalidate every changed title tag, meta description, heading, canonical route, internal-link
    field, image field, and reviewer-artifact representation.
+   Check unchanged fields for stale framing too. A revised opening can leave an excerpt, search
+   description, CTA or review question promising the old article.
    Also read across the changed paragraph's boundaries: a moved definition can leave an acronym
    unexplained earlier, a new fact can need updated claim support, and a revised heading can leave
    the outline or handoff stale. Reconcile those dependent fields with the exact revised text.

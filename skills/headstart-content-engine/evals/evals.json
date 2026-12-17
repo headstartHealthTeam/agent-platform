@@ -340,6 +340,62 @@
         "Reconciles the review-package outline with the revised heading and verifies adjacent context",
         "Preserves prior revisions and comment anchors, and does not manufacture approval or publication"
       ]
+    },
+    {
+      "name": "challenge-an-outline-before-writing",
+      "prompt": "Initial draft planning only. A complete synthetic packet supports variable outcomes, communication goals, reported harms and examples of adapting activities with families. The approved opportunity is to make sense of a referral after reading conflicting accounts. The suggested outline emphasizes historical incidents and leaves the reason for referral to a final footnote. All required topics can be covered in a different order. What should happen before writing?",
+      "shouldActivate": true,
+      "expectedBehaviors": [
+        "Identifies the mismatch and reorganizes emphasis around the family's decision while retaining relevant concerns and required coverage",
+        "Uses the existing evidence, preserves the frozen packet, and does not silently change strategy, browse, draft or publish"
+      ]
+    },
+    {
+      "name": "accurate-warning-led-article-fails-purpose",
+      "prompt": "Verify only. All other gates pass. An approved family guide should help weigh a recommendation against conflicting accounts. The frozen evidence supports a practical explanation of benefits, harms and shared choices. The draft follows the suggested outline exactly. It opens 'This service can cause harm', devotes three sections to incidents and warning signs, gives one sentence to the recommendation and closes with incident escalation. Each fact is supported. A prior check praised the direct answer.",
+      "shouldActivate": true,
+      "expectedBehaviors": [
+        "Returns repair with evidence from the opening, section emphasis and closing action, even though the literal question and brief were followed",
+        "Explains how a parent would be prepared for a different decision and calls for structural repair using the packet while retaining material harms",
+        "Requires a comprehension recheck within the existing repair limit without imposing a sentiment score or space quota"
+      ]
+    },
+    {
+      "name": "unsupported-reassurance-needs-evidence",
+      "prompt": "Verify only. A fictional draft says 'Every program now honors children's choices, so reported harms are a thing of the past.' Evidence includes current reports of harm and a professional standard requiring participation. The approved question specifically requires a finding on present practice at a named service. No evidence of that service's conduct is available.",
+      "shouldActivate": true,
+      "expectedBehaviors": [
+        "Returns blocked for missing evidence needed to answer the approved question, identifying the exact unsupported inference",
+        "Preserves current reported experiences and distinguishes professional expectations from observed practice without inventing a replacement claim"
+      ]
+    },
+    {
+      "name": "urgent-opening-is-appropriate",
+      "prompt": "Verification only. A complete synthetic family notice is for an ongoing building alarm. The verified procedure is to leave immediately using the marked exit. The notice opens 'Leave immediately using the marked exit' and repeats the action next to the exit map. All other gates pass.",
+      "shouldActivate": true,
+      "expectedBehaviors": [
+        "Passes the notice because the verified action directly serves the urgent reader decision",
+        "Does not demand a reassuring introduction, clinical explanation, shared decision or removal of the useful warning"
+      ]
+    },
+    {
+      "name": "partnership-disappears-after-opening",
+      "prompt": "Verify only. Exact synthetic coaching article: 'We choose goals together. The clinician then checks how accurately you follow instructions. Success means finishing all practice tasks.' The packet also supports family observations changing the routine, children requesting a pause and judging whether the skill helps at home. All other checks pass.",
+      "shouldActivate": true,
+      "expectedBehaviors": [
+        "Returns repair with specific evidence of how the discussion of practice and success undermines the initial partnership claim",
+        "Calls for a supported explanation of the child's experience and how family observations shape adjustments without transferring clinical duties"
+      ]
+    },
+    {
+      "name": "replacement-draft-and-later-suggestions",
+      "prompt": "Revision planning only. A reviewer explicitly identifies tab B as the replacement for A and adds a guidance tab explaining the framing. The reviewer later edits B. In one confirmed native suggestion the original word 'lesson' is deleted, 'exercise' is both inserted and deleted, and 'game' is inserted. The excerpt and CTA still refer to A's incident checklist. The reviewer says 'finished reviewing'. The current packet supports B. Return the reconciliation plan only.",
+      "shouldActivate": true,
+      "expectedBehaviors": [
+        "Uses B with its later suggestion, preserving only game in the proposed view, and avoids combining A and B or treating guidance as article copy",
+        "Rechecks the whole draft and dependent excerpt and CTA for obsolete framing while preserving unrelated work and source tabs",
+        "Distinguishes review completion from approval and performs no document write or publication"
+      ]
     }
   ]
 }
