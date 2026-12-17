@@ -4,7 +4,7 @@ description: Write or revise Headstart Health audience-facing content for famili
 compatibility: Works with agents that can receive a content brief, draft, or factual source material.
 metadata:
   author: headstart-health
-  version: '1.5.0'
+  version: '1.6.0'
 ---
 
 # Write Headstart Tone And Voice
@@ -165,6 +165,10 @@ step clearer without making the family feel managed or talked down to.
   supports it; do not announce the family's emotions or substitute generic praise. Separate stacked explanations into natural
   sentences without a rigid length limit or losing a meaningful qualification.
 - Put context before clinical or insurance detail.
+- In family education about ABA, explain why a recommendation might help and take autistic
+  people's accounts, including reports of harm, seriously. Give the concern a direct answer
+  early, in proportion to the decision. Distinguish what families can reasonably expect from
+  what a particular provider does. Keep urgent guidance prominent when safety is the question.
 - Keep a technical term when the reader needs it; otherwise use its plain meaning directly.
   Explain necessary unfamiliar terms at first use through their purpose, relationships, or
   practical consequences. Introduce a clinical concept before relying on shorthand such as
@@ -200,8 +204,15 @@ step clearer without making the family feel managed or talked down to.
   Signal an illustration naturally and state material assumptions where they affect understanding.
   Repeated reminders that an example is hypothetical can interrupt an otherwise clear explanation.
 - Present the child as a whole person with strengths, needs, relationships, routines, and a life
-  beyond therapy.
-- Preserve the family's role in asking questions, sharing priorities, and making decisions.
+  beyond therapy. Where relevant, start from what they enjoy, do or communicate already. Show
+  how adults or the environment can adapt and how the child experiences the result. Count
+  progress in terms of what becomes useful in daily life.
+- Follow the family through the whole explanation. A shared opening can drift into a clinician
+  issuing instructions or a parent being graded. Show how their observations affect a real
+  choice at each relevant point, while keeping clinical accountability clear.
+- In family articles, prefer connected sentences over em dashes, repeated rhetorical questions
+  or narration about the article itself. Read the body without its headings. Introduce people,
+  activities and ideas before referring back to them.
 - Use `families`, `parents and caregivers`, or another precise label. Do not write as though the
   child is the intended reader.
 - Avoid fear, blame, pressure, clinical paternalism, and deficit-heavy descriptions of autism.
@@ -328,8 +339,8 @@ professional language.
 - Use headings, lists, steps, or examples when they make complex material easier to follow.
 - Make headings name the reader's question or action rather than an abstract category. Use bullets
   or a small table when repeated roles or comparisons become easier to scan; neither is mandatory.
-- Use em dashes sparingly, when they help meaning or rhythm. Prefer a clear sentence break when a
-  dash merely adds an aside. Do not turn this preference into a punctuation ban.
+- In family articles, default to connected sentences. Keep an em dash only when it makes the
+  meaning clearer. In other writing, use em dashes sparingly for meaning or rhythm.
 - Do not make every section re-explain Headstart when the reader already has the context.
 - Rewrite a sentence that stacks three abstract nouns or three adjectives before reaching a real
   person or action.
@@ -404,7 +415,11 @@ After: `We could not submit your form. Check the highlighted fields, then submit
 
 Before: `We create each child's treatment plan and track progress.`
 
-After: `Your child's BCBA creates the treatment plan, reviews progress, and adjusts clinical goals.`
+After: `You and your child's BCBA choose goals together. The BCBA develops the treatment plan.
+What you notice at home helps you both review progress and discuss changes.`
+
+This example assumes shared goal-setting and a BCBA-led plan. Keep the relationship the source
+actually describes.
 
 These examples demonstrate voice and style. They are not reusable factual claims.
 

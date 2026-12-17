@@ -4,7 +4,7 @@ description: Turn one approved Headstart content opportunity into a bounded, evi
 compatibility: Requires access to the exact approved opportunity source plus authenticated keyword and organic-search research, web-page retrieval, and approved Headstart source materials. Semrush is the preferred keyword and SERP evidence provider when available.
 metadata:
   author: headstart-health
-  version: '0.6.0'
+  version: '0.7.0'
 ---
 
 # Headstart Content Research
@@ -100,6 +100,9 @@ decisions, not mandatory links or blanket authority for clinical claims.
    explained. Link that direction to claim IDs and name material evidence gaps. Do not quietly
    replace the question with a generic guide to talking with a professional. This is an editorial
    direction, not prescribed opening copy or a mandatory article structure.
+   For family questions with several plausible interpretations, test the proposed framing against
+   the approved opportunity before freezing the packet. Use the [writer brief](references/research-packet-contract.md#7-writer-brief)
+   to distinguish the main decision from adjacent concerns and record why each deserves its space.
 9. **Freeze and hand off.** Produce the complete packet defined in
    [the contract](references/research-packet-contract.md), assign a packet identifier and version,
    and stop. Later changes create a new packet version rather than silently replacing evidence.

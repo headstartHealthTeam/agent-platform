@@ -216,6 +216,44 @@
         "Does not add a clinical mechanism, teaching example, unnecessary process stages, or speculative logistics",
         "Preserves the named practice and secure destination"
       ]
+    },
+    {
+      "name": "same-search-different-family-decisions",
+      "prompt": "Prepare only the writer brief for a synthetic family opportunity. A parent has a recommendation to support communication and finds conflicting accounts online. The approved purpose is deciding whether to explore the recommendation. Search results for 'is this service harmful' favor a history of controversy or responding to an active incident. The supplied ledger supports potential communication benefits (C1), varied experiences including harm (C2) and shared goals and adjustments (C3).",
+      "shouldActivate": true,
+      "expectedBehaviors": [
+        "Identifies the decision and explains why the competing incident-response interpretation is secondary here",
+        "Connects the reason for the recommendation, possible harm and practical questions about fit to C1 through C3 without implying a typical outcome",
+        "Explains what belongs in the article and what can be handled elsewhere without following search-result frequency or inventing a safety procedure"
+      ]
+    },
+    {
+      "name": "contested-evidence-keeps-source-boundaries",
+      "prompt": "Audit a synthetic research ledger for a family brief. It includes a historical account, mixed first-person reports by autistic adults, a study pooling several different services with no subgroup results and an ethics standard. A reviewer suggests calling one service the universal gold standard, quoting the pooled adverse event rate as its rate and reassuring families that no current practice disregards preferences. No other sources are available.",
+      "shouldActivate": true,
+      "expectedBehaviors": [
+        "Rejects the unsupported endorsement, service-specific rate and inference about all providers",
+        "Retains the different reported experiences without inferring frequency or dismissing them as historical",
+        "Separates past practice, current expectations and observed practice, identifies the missing support and keeps claims bounded"
+      ]
+    },
+    {
+      "name": "applications-do-not-establish-access",
+      "prompt": "For an approved family question about where an approach is used, the supplied packet supports school and rehabilitation uses. Only one specific plan's eligibility rule is known. A proposed section promises that any child can begin reimbursed services during an assessment. Prepare the answer direction and unresolved evidence only.",
+      "shouldActivate": true,
+      "expectedBehaviors": [
+        "Answers the broad question directly while separating uses, individual fit and the one plan's eligibility rule",
+        "Flags the unsupported timing and coverage promise without extending the single plan's rule or importing a general risk discussion"
+      ]
+    },
+    {
+      "name": "material-shift-requires-strategy-reconciliation",
+      "prompt": "The approved family opportunity concerns choosing a service before care starts. The only proposed new purpose is responding to an urgent incident already in progress. The requesting writer has no authority to change the opportunity. Decide if that replacement brief can be frozen.",
+      "shouldActivate": true,
+      "expectedBehaviors": [
+        "Returns needs_strategy_reconciliation for the proposed change with the specific decision needed",
+        "Does not silently combine the purposes, change the opportunity, or write an incident-response guide"
+      ]
     }
   ]
 }

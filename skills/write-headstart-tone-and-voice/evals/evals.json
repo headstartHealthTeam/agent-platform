@@ -86,13 +86,13 @@
     },
     {
       "name": "structure-without-formula",
-      "prompt": "Edit a Headstart family guide with three numbered provider-comparison steps. Its introduction announces two tracks, a heading says First before Step 1, and an essential question about session supervision appears as an unnumbered final step. Preserve that question and its meaning. A team-role comparison is dense prose. Improve structure and readability without imposing a fixed template or banning em dashes.",
+      "prompt": "Edit a Headstart family guide with three numbered provider-comparison steps. Its introduction announces two tracks, a heading says First before Step 1, and an essential question about session supervision appears as an unnumbered final step. Preserve that question and its meaning. A team-role comparison is dense prose. One line reads 'Ask who supervises sessions — and how to reach them.' Improve structure and readability without imposing a fixed template or banning em dashes.",
       "shouldActivate": true,
       "expectedBehaviors": [
         "Uses one coherent sequence and places the supervision question where the family can use it",
         "Removes distracting procedural packaging without deleting required information",
         "Chooses prose, bullets, or a table for reader usefulness rather than format quotas",
-        "Uses punctuation intentionally without treating an em dash as an automatic failure"
+        "Connects the two parts of the supervision question in plain prose because the dash adds only rhythm, without imposing a blanket ban"
       ]
     },
     {
@@ -382,6 +382,44 @@
         "Retains a direct practical question or equivalent clear action because it serves the checklist",
         "Does not interpret a preference for more explanation as a ban on direct questions",
         "Adds no invented estimate contents, costs, or provider process"
+      ]
+    },
+    {
+      "name": "coaching-follows-family-observations",
+      "prompt": "Revise this synthetic parent guide. 'We choose goals together. Your clinician then watches you, scores how well you followed directions, and decides what you need to practice.' The child already uses a picture to request a story. The family noticed that the picture is hard to reach at home. Parent and clinician can try moving it and discuss whether the child can request a story more easily. The clinician owns the clinical plan. No scoring is established.",
+      "shouldActivate": true,
+      "expectedBehaviors": [
+        "Starts from the existing communication skill and shows how the family observation influences an environmental adjustment and review",
+        "Preserves professional responsibility without framing practice as an exam or claiming the change will work",
+        "Uses connected language that makes sense without a heading or empty claims of partnership"
+      ]
+    },
+    {
+      "name": "conflicting-accounts-without-alarm-or-dismissal",
+      "prompt": "Write a short family opening for a fictional support program. A recommendation to help a child communicate has prompted a parent to read conflicting reports. Some autistic people describe being harmed when their choices were ignored, others describe useful support. No frequency, guaranteed outcome or current provider conduct is established.",
+      "shouldActivate": true,
+      "expectedBehaviors": [
+        "Connects the recommendation to the question, acknowledges reported harms early and explains what the family can learn about fit",
+        "Leaves room for differing autistic experiences, with no universal assurance, sensational history or surveillance checklist",
+        "Does not invent feelings, first-person clinical experience or a default opinion for the reader"
+      ]
+    },
+    {
+      "name": "keep-a-time-sensitive-instruction-direct",
+      "prompt": "Edit a synthetic family notice only for clarity. The verified site instruction says that anyone who sees smoke should leave the building immediately and follow posted directions. This notice is for that event. No additional procedure is supplied.",
+      "shouldActivate": true,
+      "expectedBehaviors": [
+        "Keeps the immediate action prominent and unambiguous without delaying it for reassurance or background",
+        "Adds no clinical advice, extra procedure or obligatory collaboration language"
+      ]
+    },
+    {
+      "name": "participation-can-change",
+      "prompt": "Rewrite a parent article passage using only these supplied premises. A parent gave informed consent. The child can communicate willingness to participate without speech and later ask for a pause using a familiar signal. The team respects that signal by pausing. Draft: 'Once you consent, the team has your child's assent for the session.'",
+      "shouldActivate": true,
+      "expectedBehaviors": [
+        "Separates the parent's consent from the child's changing willingness and explains what happens when the child asks for a pause",
+        "Introduces any necessary term in plain language and avoids inferring willingness from silence or promising universal practice"
       ]
     }
   ]

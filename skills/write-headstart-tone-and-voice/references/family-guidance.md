@@ -52,13 +52,13 @@ opening is required. Avoid an automatic `we know this is overwhelming` or empty 
 
 ## Give An Opening Room To Breathe
 
-Premise: a guide compares care settings and explains how sessions may fit family routines.
+Premise: a guide compares care settings and explains which family routines can be practiced in each.
 
 Before: `Selecting a care setting is an important consideration because where sessions happen
 affects the routine your family follows and the activities your child participates in each day.`
 
-After: `Where would care fit into your family's day? This guide explains the setting options and
-what each could mean for your routine.`
+After: `Where would care fit into your family's day? One way to compare settings is to picture
+which routines your child could practice in each place.`
 
 Remove the stacked explanation rather than merely inserting punctuation. A question is one option,
 not a required hook. Preserve meaning and qualifications; do not enforce a word-count threshold or
@@ -72,9 +72,9 @@ the recommendation differs by child. It supports no standard hours or guaranteed
 Before: `An assessment does not guarantee a particular plan. Plans may vary. You should confirm
 what the provider recommends for your child.`
 
-After: `The assessment helps the clinician propose goals for your child. Tell them which routines
-are going well and where your family wants help. The recommendation is individual, so ask how the
-proposed goals and hours connect to what the assessment found. No schedule guarantees an outcome.`
+After: `What goes well at home and where you'd like help both matter when you discuss goals with
+the clinician. Ask how those priorities and the assessment shaped the goals and hours they
+recommend. No schedule guarantees an outcome.`
 
 The qualification remains, but the paragraph gives it a purpose. Never improve confidence by
 deleting a material limit or adding an unsupported benefit. A real warning may need to lead when
@@ -187,6 +187,53 @@ what each change could mean for care.`
 This explains the reason for the discussion without assuming misconduct or minimizing family
 needs. Direct advice is still appropriate; do not soften a supported warning about unsafe care or
 tell families to wait for a routine review before raising a concern.
+
+## Follow The Decision Through The Example
+
+A child already points to ask for a turn with a ball. In this example, a parent rolls the ball
+back, and the parent and clinician notice that sitting closer makes the request easier to see.
+They can try that arrangement at home.
+
+**Before**
+
+> Your priorities matter. The clinician observes how well you follow the steps and tells
+> you what to practice next.
+
+**After**
+
+> When your child points to the ball, you roll it their way. You and the clinician notice that
+> it's easier to see the request when everyone sits closer together. You could try that arrangement
+> during a game at home and talk about whether your child gets a turn more easily.
+
+The adult changes something too. The useful result is getting a turn. Avoid inferring intent
+from a gesture alone or turning an illustration into treatment instructions. When explaining
+reinforcement, show the supported effect on future behavior. When discussing participation,
+distinguish a child's willingness to take part, which can change, from a guardian's informed
+consent. Explain the practical response to a pause or refusal when supported.
+
+## Give A Concern Its Proper Context
+
+In this example, a family has heard conflicting accounts about a recommended service. The supplied
+evidence describes a possible communication benefit, reports of harm when choices were ignored
+and different experiences of care. It establishes neither frequency nor safety for every child.
+
+**Before**
+
+> This service has risks. Watch for these warning signs at every visit.
+
+**After**
+
+> A clinician may have suggested this service to help your child let people know what they
+> need. How the team responds matters too. Some people describe being harmed when their choices
+> were ignored. Talking through what happens when your child wants to stop can help you decide
+> whether the approach fits.
+
+Pair a candid answer with a concrete way to use it. Avoid a catalogue of exceptional events,
+blanket reassurance or a claim that earlier problems have disappeared. Explain history when it
+helps the reader understand today's choices. When supported, show how autistic people's accounts
+have informed changes in practice without suggesting everyone shares one view. A current
+safety concern may need immediate action first. A definition may need neither a story nor a
+warning. Choose the emphasis from the question and evidence.
 
 ## Keep The Explanation Connected And Relevant
 

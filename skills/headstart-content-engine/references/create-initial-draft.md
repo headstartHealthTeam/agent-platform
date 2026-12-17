@@ -20,28 +20,30 @@ bundle should be exported to a private review artifact. Capability alone is not 
 2. **Construct the writer context.** Supply only the packet, requested Resource contract, existing
    public-page or CMS constraints, `write-headstart-tone-and-voice`, and the applicable public
    website design guidance. Do not supply competitor prose or the researcher's hidden reasoning.
-3. **Draft for the reader job.** Lead with the useful answer and why it matters to the named reader,
-   then use the packet's required subtopics in the order the reader will understand or use them.
-   For family Resources, translate clinical abstractions into practical skills, routines, examples,
-   and questions; introduce necessary terms before relying on shorthand; explain care roles where
-   they affect this question, without a mandatory team glossary; and group decision aids by the
-   stage when they are useful. Preserve every material qualifier and make the next action clear. Consolidate repeated
-   caveats at the decision they affect, use natural references after an actor's responsibility is
-   clear, and vary sentence and paragraph cadence so accuracy does not turn into disclaimer-like or
-   lecture-like prose. Give usable actions directly without deciding for the family; do not equate
-   a helpful `ask` or `compare` with coercion. Apply the tone skill's family examples when relevant.
-   Supply one explicit visible H1 and a semantic H2/H3 outline whose levels
-   reflect content relationships. Search terms support relevance but do not determine voice or
-   force headings.
-   Use the packet's audience-language observations and prior-knowledge assumptions. Explain the
-   answer before assigning tasks, make necessary terms usable at their first decision point, and
-   choose concrete examples without importing anecdotes as facts. Evidence sources are not
-   automatically reader-facing links; a provider-directed source may belong only in the ledger.
-   Use the supported answer direction to explain what varies and why, rather than making a
-   referral or meeting the whole answer. Explain what a review, document, or conversation helps
-   resolve. Give each section a distinct contribution; trim repeated background, questions, and
-   examples when adding substance. Preserve the approved conversion role and choose a closing
-   action that serves this reader's situation rather than repeating earlier homework.
+3. **Draft for the reader job.** For family articles, first compare the proposed opening, section
+   emphasis and closing action with the approved opportunity and audience evidence. Ask what a
+   parent could decide after reading that outline. If it answers an adjacent question, reorganize
+   within the supported scope before drafting. Preserve required coverage. Return a missing claim
+   to research or a conflict over purpose to the strategy owner. Keep the frozen packet intact.
+
+   - **Orient the reader.** Use the packet's audience observations and prior-knowledge assumptions.
+     Give the useful answer early, explain what varies and why, then offer actions. When a family
+     is weighing a recommendation against conflicting accounts, explain why it might help, answer
+     the concern directly and show what individualized support could look like. Other decisions
+     may need a different sequence.
+   - **Make the explanation concrete.** Apply the tone skill's family examples where relevant.
+     Introduce terms before shorthand and explain roles where they matter. A practical example can
+     connect what the child communicates, what someone changes and how the family and clinician
+     judge whether it helps. Keep anecdotes separate from factual evidence.
+   - **Guide the next decision.** Group practical questions by when the family can use them.
+     Explain what a review, document or conversation resolves. Give useful actions directly
+     without deciding for the family. Preserve the approved conversion role and close with an
+     action suited to this reader instead of repeating earlier homework.
+   - **Check the reading order.** Supply one visible H1 and a semantic H2/H3 outline. Order
+     required subtopics by reader need. Give each section a distinct contribution, trim repeated
+     examples and keep material qualifications near the decision they affect. Search terms need
+     not become headings. A provider-facing source may belong only in the evidence ledger.
+
 4. **Use evidence deliberately.** Support material claims from packet claim IDs. Omit or label gaps
    rather than inventing transitions that make them sound resolved. Public citations are included
    only when the content format calls for them; internal traceability is always retained.
