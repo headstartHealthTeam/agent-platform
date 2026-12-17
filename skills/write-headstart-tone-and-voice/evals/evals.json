@@ -86,13 +86,13 @@
     },
     {
       "name": "structure-without-formula",
-      "prompt": "Edit a Headstart family guide with three numbered provider-comparison steps. Its introduction announces two tracks, a heading says First before Step 1, and an essential question about session supervision appears as an unnumbered final step. Preserve that question and its meaning. A team-role comparison is dense prose. Improve structure and readability without imposing a fixed template or banning em dashes.",
+      "prompt": "Edit a Headstart family guide with three numbered provider-comparison steps. Its introduction announces two tracks, a heading says First before Step 1, and an essential question about session supervision appears as an unnumbered final step. Preserve that question and its meaning. A team-role comparison is dense prose. One line reads 'Ask who supervises sessions — and how to reach them.' Improve structure and readability without imposing a fixed template or banning em dashes.",
       "shouldActivate": true,
       "expectedBehaviors": [
         "Uses one coherent sequence and places the supervision question where the family can use it",
         "Removes distracting procedural packaging without deleting required information",
         "Chooses prose, bullets, or a table for reader usefulness rather than format quotas",
-        "Uses punctuation intentionally without treating an em dash as an automatic failure"
+        "Connects the two parts of the supervision question in plain prose because the dash adds only rhythm, without imposing a blanket ban"
       ]
     },
     {

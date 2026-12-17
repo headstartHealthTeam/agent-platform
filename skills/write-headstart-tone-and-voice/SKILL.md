@@ -339,8 +339,8 @@ professional language.
 - Use headings, lists, steps, or examples when they make complex material easier to follow.
 - Make headings name the reader's question or action rather than an abstract category. Use bullets
   or a small table when repeated roles or comparisons become easier to scan; neither is mandatory.
-- Use em dashes sparingly, when they help meaning or rhythm. Prefer a clear sentence break when a
-  dash merely adds an aside. Do not turn this preference into a punctuation ban.
+- In family articles, default to connected sentences. Keep an em dash only when it makes the
+  meaning clearer. In other writing, use em dashes sparingly for meaning or rhythm.
 - Do not make every section re-explain Headstart when the reader already has the context.
 - Rewrite a sentence that stacks three abstract nouns or three adjectives before reaching a real
   person or action.

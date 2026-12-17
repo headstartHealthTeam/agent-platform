@@ -389,11 +389,12 @@
     },
     {
       "name": "replacement-draft-and-later-suggestions",
-      "prompt": "Revision planning only. A reviewer explicitly identifies tab B as the replacement for A and adds a guidance tab explaining the framing. The reviewer later edits B. In one confirmed native suggestion the original word 'lesson' is deleted, 'exercise' is both inserted and deleted, and 'game' is inserted. The excerpt and CTA still refer to A's incident checklist. The reviewer says 'finished reviewing'. The current packet supports B. Return the reconciliation plan only.",
+      "prompt": "Revision planning only. A reviewer explicitly identifies tab B as the replacement for A and adds a guidance tab explaining the framing. The reviewer later edits B. In one confirmed native suggestion the original word 'lesson' is deleted, 'exercise' is both inserted and deleted, and 'game' is inserted. The excerpt and CTA still refer to A's incident checklist. A clear, unrelated closing paragraph uses shorter sentences than the rest of B. The reviewer says 'finished reviewing'. The current packet supports B. Return the reconciliation plan only.",
       "shouldActivate": true,
       "expectedBehaviors": [
         "Uses B with its later suggestion, preserving only game in the proposed view, and avoids combining A and B or treating guidance as article copy",
         "Rechecks the whole draft and dependent excerpt and CTA for obsolete framing while preserving unrelated work and source tabs",
+        "Leaves the closing paragraph intact even though its rhythm differs from the revised passage",
         "Distinguishes review completion from approval and performs no document write or publication"
       ]
     }

@@ -97,7 +97,8 @@ canonical repository change; they are never edited as a second source of truth.
    reconcile the outline and emphasis before editing individual sentences. Recheck the transitions
    and concrete meaning after structural repair, including what the body explains without headings.
    Respect the authorized scope. Flag wider issues outside a limited edit and preserve unaffected
-   prose, links and human decisions.
+   prose, links and human decisions. Do not rewrite untouched sections to make them sound more
+   uniform.
    Revalidate every changed title tag, meta description, heading, canonical route, internal-link
    field, image field, and reviewer-artifact representation.
    Check unchanged fields for stale framing too. A revised opening can leave an excerpt, search
